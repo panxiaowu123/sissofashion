@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>验证码设置 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:0;max-width:680px;margin:0 auto}
+.ec-group{padding:18px 28px;border-bottom:1px solid #f0f0f0}
+.ec-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.ec-row label.ec-lbl{width:150px;text-align:right;padding-top:4px;color:#555;font-size:12px;flex-shrink:0}
+.ec-row .ec-fld{flex:1;min-width:0}
+.ec-row .ec-fld input[type=checkbox]{margin-right:6px}
+.ec-row .ec-fld label{display:flex;align-items:center;gap:4px;color:#555;font-size:12px;cursor:pointer;margin-bottom:8px}
+.ec-row .ec-fld label input{margin:0}
+.ec-row .ec-hint{color:#aaa;font-size:11px;margin-top:2px}
+.ec-row input[type=text],.ec-row input[type=number]{border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;background:#fff;color:#333;width:145px}
+.ec-row .ec-radio{display:flex;gap:20px;padding-top:5px}
+.ec-row .ec-radio label{display:flex;align-items:center;gap:4px;cursor:pointer;color:#555;font-size:12px;margin-bottom:0}
+.ec-row .ec-radio input{margin:0}
+.ec-ft{padding:14px 28px;background:#fafbfc;border-top:1px solid #eee;display:flex;gap:10px;justify-content:center;border-radius:0 0 4px 4px}
+.btn{padding:6px 28px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{border-color:#e74c3c;color:#e74c3c}
+.btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-p:hover{background:#c0392b;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>🔐</i> 验证码设置</h2>
+</div>
+
+<div class="tw">
+  <!-- 第一组：启用验证码 -->
+  <div class="ec-group">
+    <div class="ec-row">
+      <label class="ec-lbl">启用验证码</label>
+      <div class="ec-fld">
+        <label><input type="checkbox" checked> 新用户注册</label>
+        <label><input type="checkbox" checked> 用户登录</label>
+        <label><input type="checkbox" checked> 发表评论</label>
+        <label><input type="checkbox" checked> 后台管理员登录</label>
+        <label><input type="checkbox"> 留言板留言</label>
+        <div class="ec-hint">验证码可以避免恶意批量评论或提交信息，推荐打开验证码功能。注意：启用验证码会使得部分操作变得繁琐，建议仅在必需时打开</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二组：登录失败时显示验证码 -->
+  <div class="ec-group">
+    <div class="ec-row">
+      <label class="ec-lbl">登录失败时显示验证码</label>
+      <div class="ec-fld">
+        <div class="ec-radio">
+          <label><input type="radio" name="failcaptcha" value="yes"> 是</label>
+          <label><input type="radio" name="failcaptcha" value="no" checked> 否</label>
+        </div>
+        <div class="ec-hint">选择"是"将在用户登录失败 3 次后显示验证码。选择"否"将始终在登录时显示验证码。注意：只有在启用了用户登录验证码时本设置才有效</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三组：验证码图片宽度 -->
+  <div class="ec-group">
+    <div class="ec-row">
+      <label class="ec-lbl">验证码图片宽度</label>
+      <div class="ec-fld">
+        <input type="number" value="145" min="40" max="145">
+        <div class="ec-hint">验证码图片的宽度，范围在 40 - 145 之间</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第四组：验证码图片高度 -->
+  <div class="ec-group">
+    <div class="ec-row">
+      <label class="ec-lbl">验证码图片高度</label>
+      <div class="ec-fld">
+        <input type="number" value="50" min="15" max="50">
+        <div class="ec-hint">验证码图片的高度，范围在 15 - 50 之间</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ec-ft">
+    <button class="btn btn-p" onclick="Page.save()">保存设置</button>
+  </div>
+</div>
+
+<div class="t" id="toast"></div>
+<script>
+var Page={
+  save:function(){this.ts('验证码设置已保存','ok')},
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)}
+};
+</script>
+</body>
+</html>
