@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>邮件订阅管理 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.btn{padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit}
+.btn:hover{border-color:#e74c3c;color:#e74c3c}
+.btn:disabled{opacity:.45;cursor:not-allowed;border-color:#ddd;color:#999}
+.btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-p:hover:not(:disabled){background:#c0392b;color:#fff}
+.btn-ok{background:#27ae60;border-color:#27ae60;color:#fff}
+.btn-ok:hover:not(:disabled){background:#1e8449;color:#fff}
+.btn-warn{background:#f39c12;border-color:#f39c12;color:#fff}
+.btn-warn:hover:not(:disabled){background:#d68910;color:#fff}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:center;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt th:first-child{text-align:left;width:40px}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;text-align:center}
+.dt td:first-child{text-align:left}
+.dt td.col-id{color:#888;width:60px}
+.dt td.col-email{text-align:left;color:#2c3e50;font-weight:bold}
+.dt td.col-time{text-align:left;color:#888;width:140px}
+.dt tr:hover td{background:#fafbff}
+.dt tr.checked td{background:#fff8e1}
+.tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;white-space:nowrap}
+.tag.pending{background:#fff3e0;color:#e67e22;border:1px solid #ffe0b2}
+.tag.confirmed{background:#e8f5e9;color:#27ae60;border:1px solid #c8e6c9}
+.tag.unsubscribed{background:#f5f5f5;color:#999;border:1px solid #e0e0e0}
+.ph-act{display:flex;gap:8px;padding:10px 18px;border-bottom:1px solid #f0f0f0;background:#fafbfc}
+.ph-act .btn{padding:5px 14px;font-size:12px}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px;text-decoration:none}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.fb{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+.mask{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9998}
+.mask.show{display:flex}
+.modal{background:#fff;padding:20px 24px;border-radius:6px;min-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.modal h3{font-size:14px;color:#2c3e50;margin-bottom:12px}
+.modal p{font-size:12px;color:#666;margin-bottom:16px}
+.modal .act{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>📧</i> 邮件订阅管理</h2>
+  <button class="btn" id="btnExport">📤 导出列表</button>
+</div>
+
+<div class="tw">
+  <div class="ph-act">
+    <button class="btn btn-ok" id="btnConfirm" data-perm="email_subs.confirm" onclick="Page.action('confirm')">✔ 确认订阅</button>
+    <button class="btn btn-warn" id="btnUnsub" data-perm="email_subs.unsubscribe" onclick="Page.action('unsubscribe')">✉ 退订</button>
+    <button class="btn btn-p" id="btnDel" data-perm="email_subs.remove" onclick="Page.action('remove')">🗑 删除</button>
+  </div>
+
+  <table class="dt">
+    <thead>
+      <tr>
+        <th><input type="checkbox" id="ckall"></th>
+        <th style="width:80px">编号</th>
+        <th>邮件地址</th>
+        <th style="width:130px">订阅时间</th>
+        <th style="width:130px">退订时间</th>
+        <th style="width:100px">状态</th>
+        <th style="width:200px">操作</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="fb">
+  <div id="ti">加载中...</div>
+  <div><span id="stat"></span></div>
+</div>
+
+<div class="mask" id="mask"><div class="modal">
+  <h3 id="mc-title">确认操作</h3>
+  <p id="mc-body"></p>
+  <div class="act">
+    <button class="btn" onclick="Page._cancel()">取消</button>
+    <button class="btn btn-p" id="mc-ok">确定</button>
+  </div>
+</div></div>
+
+<div class="t" id="toast"></div>
+<script>
+var API = '/api/email-subscriptions';
+var PERMS = (function(){
+  try{return JSON.parse(localStorage.getItem('_admin_perms')||'null')||{};}catch(e){return {};}
+})();
+
+function hasPerm(code){
+  // 超级管理员直接放行
+  if (localStorage.getItem('_admin_super')==='1') return true;
+  return !!PERMS[code];
+}
+
+var Page={
+  data:[],
+  _pendingAction:null,
+  _pendingIds:null,
+  _pendingLabel:null,
+
+  init:function(){
+    this.fetch();
+    // 权限控制
+    var btns = document.querySelectorAll('[data-perm]');
+    btns.forEach(function(b){
+      var code = b.getAttribute('data-perm');
+      if (!hasPerm(code)) {
+        b.disabled = true;
+        b.title = '无权限：' + code;
+      }
+    });
+  },
+
+  fetch:function(){
+    var self=this;
+    fetch(API).then(function(r){return r.json()}).then(function(res){
+      self.data = res.data||[];
+      self.rd();
+    }).catch(function(){
+      self.ts('加载失败','err');
+    });
+  },
+
+  rd:function(){
+    var tb=document.getElementById('tbody');
+    var h='';
+    var stat={pending:0,confirmed:0,unsubscribed:0};
+    this.data.forEach(function(r){
+      stat[r.status]=(stat[r.status]||0)+1;
+      var cls = r.status==='confirmed'?'confirmed':(r.status==='unsubscribed'?'unsubscribed':'pending');
+      var label = r.status==='confirmed'?'已确认':(r.status==='unsubscribed'?'已退订':'未确认');
+      h+='<tr data-id="'+r.id+'">';
+      h+='<td><input type="checkbox" class="rc" value="'+r.id+'"></td>';
+      h+='<td class="col-id">'+r.id+'</td>';
+      h+='<td class="col-email">'+r.email+'</td>';
+      h+='<td class="col-time">'+(r.subscribe_time||'-')+'</td>';
+      h+='<td class="col-time">'+(r.unsubscribe_time||'-')+'</td>';
+      h+='<td><span class="tag '+cls+'">'+label+'</span></td>';
+      h+='<td>';
+      h+='<button class="bl" onclick="Page.oneConfirm('+r.id+')">确认</button> | ';
+      h+='<button class="bl" onclick="Page.oneUnsub('+r.id+')">退订</button> | ';
+      h+='<button class="bl d" onclick="Page.oneDel('+r.id+')">删除</button>';
+      h+='</td>';
+      h+='</tr>';
+    });
+    tb.innerHTML = h;
+    document.getElementById('ti').innerHTML = '总计 <b>'+this.data.length+'</b> 条记录';
+    document.getElementById('stat').innerHTML =
+      '待确认 '+stat.pending+' ｜ 已确认 '+stat.confirmed+' ｜ 已退订 '+stat.unsubscribed;
+  },
+
+  _collectChecked:function(){
+    return Array.from(document.querySelectorAll('.rc:checked')).map(function(c){return parseInt(c.value)});
+  },
+
+  action:function(act){
+    var ids = this._collectChecked();
+    if (ids.length===0){ this.ts('请先勾选','err'); return; }
+    this._do(act, ids);
+  },
+
+  oneConfirm:function(id){ this._do('confirm', [id]); },
+  oneUnsub:function(id){ this._do('unsubscribe', [id]); },
+  oneDel:function(id){ this._do('remove', [id]); },
+
+  _do:function(act, ids){
+    var self=this;
+    var labels = {confirm:'确认订阅', unsubscribe:'退订', remove:'删除'};
+    var titles = {confirm:'确认订阅用户', unsubscribe:'退订用户', remove:'删除订阅记录'};
+    this._ask(titles[act], '确定要'+labels[act]+' '+ids.length+' '+(ids.length>1?'条':'个')+'记录吗？', function(){
+      fetch(API+'/batch', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ids:ids, action:act})
+      }).then(function(r){return r.json()}).then(function(res){
+        if (res.code===0){
+          self.ts(res.msg,'ok');
+          self.fetch();
+        } else {
+          self.ts(res.msg||'操作失败','err');
+        }
+      }).catch(function(){ self.ts('网络错误','err'); });
+    });
+  },
+
+  _ask:function(title, body, okFn){
+    document.getElementById('mc-title').textContent = title;
+    document.getElementById('mc-body').textContent = body;
+    document.getElementById('mask').classList.add('show');
+    var btn = document.getElementById('mc-ok');
+    var newBtn = btn.cloneNode(true);
+    btn.parentNode.replaceChild(newBtn, btn);
+    newBtn.addEventListener('click', function(){
+      document.getElementById('mask').classList.remove('show');
+      okFn();
+    });
+  },
+  _cancel:function(){ document.getElementById('mask').classList.remove('show'); },
+
+  export:function(){
+    var rows = ['编号,邮件地址,订阅时间,退订时间,状态'];
+    this.data.forEach(function(r){
+      rows.push([r.id, r.email, r.subscribe_time||'', r.unsubscribe_time||'', r.status].join(','));
+    });
+    var blob = new Blob(['\ufeff'+rows.join('\n')], {type:'text/csv;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'email_subscriptions_'+new Date().toISOString().slice(0,10)+'.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    this.ts('已导出','ok');
+  },
+
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)}
+};
+
+document.getElementById('ckall').addEventListener('change',function(){
+  document.querySelectorAll('.rc').forEach(function(c){c.checked=this.checked}.bind(this));
+});
+document.getElementById('btnExport').addEventListener('click',function(){ Page.export(); });
+document.getElementById('mask').addEventListener('click',function(e){
+  if (e.target===this) Page._cancel();
+});
+
+Page.init();
+</script>
+</body>
+</html>

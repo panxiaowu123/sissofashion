@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title id="htmlTitle">管理中心 - 添加新商品</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font: 12px "Microsoft Yahei", Arial, sans-serif;
+  color: #333;
+  background: #f5f6f8;
+}
+
+/* ===== 顶部操作条 ===== */
+.page-bar {
+  background: #fff;
+  padding: 12px 20px;
+  border-bottom: 1px solid #eaeaea;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-bar h3 { font-size: 14px; color: #2c3e50; }
+.btn {
+  display: inline-block;
+  padding: 5px 16px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #555;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: none;
+  font-family: inherit;
+}
+.btn:hover { border-color: #41A5E1; color: #41A5E1; }
+.btn-primary { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.btn-primary:hover { background: #c0392b; border-color: #c0392b; color: #fff; }
+.btn-save { background: #41A5E1; border-color: #41A5E1; color: #fff; }
+.btn-save:hover { background: #3498db; color: #fff; }
+.btn-red { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.btn-red:hover { background: #c0392b; color: #fff; }
+
+/* ===== Tab 导航 ===== */
+.tab-nav {
+  background: #fff;
+  padding: 0 20px;
+  border-bottom: 2px solid #eaeaea;
+  display: flex;
+}
+.tab-nav .tab-item {
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #888;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all .15s;
+}
+.tab-nav .tab-item:hover { color: #41A5E1; }
+.tab-nav .tab-item.active {
+  color: #41A5E1;
+  border-bottom-color: #41A5E1;
+  font-weight: bold;
+  background: #f0f7ff;
+}
+
+/* ===== 表单容器 ===== */
+.tab-content { padding: 20px; }
+.tab-pane { display: none; background: #fff; padding: 25px 30px; border-radius: 2px; }
+.tab-pane.active { display: block; }
+
+/* ======= 商品属性样式 ======= */
+.attr-label {
+  background: #f5f7fa !important;
+  font-weight: bold;
+  color: #333;
+  width: 140px;
+  font-size: 13px;
+}
+.attr-input {
+  width: 140px;
+  padding: 4px 6px;
+  border: 1px solid #dcdfe6;
+  border-radius: 2px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.attr-input:focus { border-color: #41A5E1; outline: none; }
+.attr-input.attr-price { width: 70px; text-align: right; }
+.attr-group-title {
+  margin: 12px 0 6px;
+  padding: 6px 10px;
+  background: #eaf3fa;
+  border-left: 3px solid #41A5E1;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.btn-mini {
+  padding: 3px 10px;
+  background: #41A5E1;
+  color: #fff;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.btn-mini:hover { background: #2b8bd0; }
+.attr-multi-table { width: 100%; margin-bottom: 8px; }
+.attr-img-wrap { display: flex; justify-content: center; }
+.attr-img-preview {
+  width: 80px;
+  height: 60px;
+  border: 1px dashed #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  cursor: pointer;
+  overflow: hidden;
+}
+.attr-img-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.attr-img-ph {
+  color: #999;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ===== 表单行 ===== */
+.form-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px dashed #eee;
+}
+.form-row:last-child { border-bottom: none; }
+.form-label {
+  width: 120px;
+  text-align: right;
+  padding-right: 15px;
+  font-size: 12px;
+  color: #555;
+  line-height: 26px;
+  padding-top: 3px;
+  flex-shrink: 0;
+}
+.form-label .req { color: #e74c3c; margin-left: 2px; }
+.form-label .tip-icon {
+  display: inline-block;
+  width: 14px; height: 14px;
+  background: #41A5E1;
+  color: #fff;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 14px;
+  font-size: 10px;
+  margin-left: 4px;
+  cursor: help;
+  vertical-align: middle;
+}
+.form-control { flex: 1; min-width: 0; }
+
+/* 输入框 */
+.form-control input[type=text],
+.form-control input[type=number],
+.form-control input[type=date],
+.form-control input[type=password],
+.form-control select {
+  border: 1px solid #dcdfe6;
+  border-radius: 2px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  width: 300px;
+  outline: none;
+  transition: border-color .15s;
+}
+.form-control input:focus,
+.form-control select:focus { border-color: #41A5E1; }
+.form-control textarea {
+  border: 1px solid #dcdfe6;
+  border-radius: 2px;
+  padding: 8px;
+  font-size: 12px;
+  font-family: inherit;
+  width: 100%;
+  height: 180px;
+  outline: none;
+  resize: vertical;
+}
+.form-control textarea:focus { border-color: #41A5E1; }
+
+/* 小输入框 */
+input.short { width: 100px !important; }
+input.medium { width: 200px !important; }
+
+/* 提示文本 */
+.form-help {
+  color: #999;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+/* 按钮 */
+.form-control .btn {
+  margin-left: 8px;
+}
+.form-control .btn-red { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.form-control .btn-add { background: #e74c3c; border-color: #e74c3c; color: #fff; padding: 3px 12px; font-size: 11px; }
+
+/* checkbox */
+.checkbox-item {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 18px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #555;
+}
+.checkbox-item input[type=checkbox] {
+  margin-right: 4px;
+  cursor: pointer;
+}
+
+/* 价格/促销组 */
+.price-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.price-group label { color: #555; font-size: 12px; }
+
+/* 日期组 */
+.date-group { display: flex; align-items: center; gap: 8px; }
+
+/* 图片上传组 */
+.upload-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.upload-preview {
+  width: 80px;
+  height: 80px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa;
+  color: #bbb;
+  font-size: 11px;
+  overflow: hidden;
+}
+.upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+.upload-actions { display: flex; flex-direction: column; gap: 6px; }
+.upload-url { margin-top: 6px; }
+
+/* 多语言字段（显示） */
+.i18n-field { display: flex; }
+
+/* ===== 底部按钮 ===== */
+.footer-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  padding: 12px 20px;
+  border-top: 1px solid #eaeaea;
+  text-align: center;
+  z-index: 100;
+}
+.footer-bar .btn-save, .footer-bar .btn-red {
+  padding: 7px 30px;
+  font-size: 13px;
+}
+body { padding-bottom: 50px; }
+
+/* 关联商品双列表 */
+.rel-box { display: flex; gap: 20px; align-items: flex-start; }
+.rel-box .rel-list {
+  flex: 1;
+  border: 1px solid #dcdfe6;
+  min-height: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 8px;
+  background: #fafafa;
+}
+.rel-box .rel-list .item {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  font-size: 12px;
+}
+.rel-box .rel-list .item:hover { background: #ecf5ff; }
+.rel-box .rel-list .item.selected { background: #d9ecff; }
+.rel-box .rel-arrows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 60px;
+}
+.rel-box .rel-arrows button {
+  width: 40px; height: 32px;
+  border: 1px solid #ddd;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.rel-box .rel-arrows button:hover { border-color: #41A5E1; color: #41A5E1; }
+
+/* Toast */
+.toast {
+  position: fixed; top: 50px; left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 30px;
+  border-radius: 3px;
+  color: #fff;
+  font-size: 13px;
+  z-index: 9999;
+  display: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+}
+.toast.show { display: block; }
+.toast.ok { background: #27ae60; }
+.toast.err { background: #e74c3c; }
+</style>
+</head>
+<body>
+
+<!-- 顶部操作条 -->
+<div class="page-bar">
+  <h3 id="pageTitle">管理中心 - 添加新商品</h3>
+  <a href="products.html" class="btn btn-primary">商品列表</a>
+</div>
+
+<!-- Tab 导航 -->
+<div class="tab-nav">
+  <div class="tab-item active" data-tab="basic">通用信息</div>
+  <div class="tab-item" data-tab="desc">详细描述</div>
+  <div class="tab-item" data-tab="other">其他信息</div>
+  <div class="tab-item" data-tab="attr">商品属性</div>
+  <div class="tab-item" data-tab="album">商品相册</div>
+  <div class="tab-item" data-tab="link">关联商品</div>
+</div>
+
+<!-- Tab 内容 -->
+<div class="tab-content">
+
+<!-- ======= 通用信息 ======= -->
+<div class="tab-pane active" data-pane="basic">
+
+  <div class="form-row">
+    <div class="form-label">商品名称<span class="req">*</span></div>
+    <div class="form-control">
+      <input type="text" id="fTitle" placeholder="请输入商品中文名称">
+      <button class="btn btn-save" style="margin-left:8px;">字体样式</button>
+    </div>
+  </div>
+
+  <div class="form-row i18n-field">
+    <div class="form-label">英文商品名称</div>
+    <div class="form-control"><input type="text" id="fTitleEn" placeholder="English Name"></div>
+  </div>
+
+  <div class="form-row i18n-field">
+    <div class="form-label">日文商品名称</div>
+    <div class="form-control"><input type="text" id="fTitleJa" placeholder="日本語名"></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">产品编号<span class="tip-icon" title="如果您不输入商品货号，系统将自动生成一个唯一的货号">?</span></div>
+    <div class="form-control">
+      <input type="text" id="fCode" placeholder="留空自动生成">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">目录编号</div>
+    <div class="form-control">
+      <input type="text" id="fCode2" placeholder="选填">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商品分类<span class="req">*</span></div>
+    <div class="form-control">
+      <select id="fCategory" style="width:280px;">
+        <option value="">请选择...</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">扩展分类</div>
+    <div class="form-control">
+      <input type="text" id="fExtCat" placeholder="选填，多个用逗号分隔">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">本店售价<span class="req">*</span></div>
+    <div class="form-control">
+      <input type="number" id="fPrice" step="0.01" placeholder="0.00"> 元
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">市场售价</div>
+    <div class="form-control">
+      <input type="number" id="fMarketPrice" step="0.01" placeholder="0.00"> 元
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">赠送消费积分数<span class="tip-icon" title="购买该商品时赠送消费积分数,-1表示按商品价格赠送">?</span></div>
+    <div class="form-control">
+      <input type="number" id="fPointGift" class="short" value="-1">
+      <div class="form-help">购买该商品时赠送消费积分数,-1表示按商品价格赠送</div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">积分购买金额<span class="tip-icon" title="此处填写金额表示购买该商品时最多可以使用积分的金额">?</span></div>
+    <div class="form-control">
+      <input type="number" id="fPointSpend" class="short" value="0">
+      <div class="form-help">此处填写金额表示购买该商品时最多可以使用积分的金额</div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">促销价</div>
+    <div class="form-control">
+      <label class="checkbox-item">
+        <input type="checkbox" id="fPromoEnable" onchange="Promo.toggle()"> 促销价
+      </label>
+      <input type="number" id="fPromoPrice" step="0.01" class="short" disabled placeholder="0.00">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">促销日期</div>
+    <div class="form-control">
+      <div class="date-group">
+        <input type="date" id="fPromoStart">
+        <span>至</span>
+        <input type="date" id="fPromoEnd">
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">上传商品图片</div>
+    <div class="form-control">
+      <div class="upload-group">
+        <div class="upload-preview" id="imgPreview">未选择</div>
+        <div class="upload-actions">
+          <label class="btn" style="cursor:pointer;">
+            选择文件
+            <input type="file" accept="image/*" onchange="Upload.preview(this, 'imgPreview', 'fImageData')" style="display:none;">
+          </label>
+          <button class="btn" onclick="Upload.clear('imgPreview', 'fImageData')">×</button>
+        </div>
+        <div class="upload-url">
+          <span style="color:#888;">商品图片外部URL：</span>
+          <input type="text" id="fImageUrl" style="width:250px;" placeholder="或者输入外部图片链接地址" oninput="Upload.urlPreview(this.value, 'imgPreview', 'fImageData')">
+        </div>
+      </div>
+      <input type="hidden" id="fImageData">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">上传商品缩略图</div>
+    <div class="form-control">
+      <div class="upload-group">
+        <div class="upload-preview" id="thumbPreview">未选择</div>
+        <div class="upload-actions">
+          <label class="btn" style="cursor:pointer;">
+            选择文件
+            <input type="file" accept="image/*" onchange="Upload.preview(this, 'thumbPreview', 'fThumbData')" style="display:none;">
+          </label>
+          <button class="btn" onclick="Upload.clear('thumbPreview', 'fThumbData')">×</button>
+        </div>
+        <div class="upload-url">
+          <span style="color:#888;">商品缩略图外部URL：</span>
+          <input type="text" id="fThumbUrl" style="width:250px;" placeholder="或者输入外部图片链接地址">
+        </div>
+        <label class="checkbox-item" style="margin-left:20px;">
+          <input type="checkbox" id="fAutoThumb" checked> 自动生成商品缩略图
+        </label>
+      </div>
+      <input type="hidden" id="fThumbData">
+    </div>
+  </div>
+
+</div>
+
+<!-- ======= 详细描述 ======= -->
+<div class="tab-pane" data-pane="desc">
+
+  <div class="form-row" style="flex-direction:column; align-items:stretch;">
+    <div class="form-label" style="text-align:left; padding:0 0 8px 0;">中文描述</div>
+    <div class="form-control">
+      <textarea id="fDesc" placeholder="请输入商品详细描述，支持 HTML 内容..."></textarea>
+    </div>
+  </div>
+
+  <div class="form-row i18n-field" style="flex-direction:column; align-items:stretch;">
+    <div class="form-label" style="text-align:left; padding:0 0 8px 0;">英文描述</div>
+    <div class="form-control">
+      <textarea id="fDescEn" placeholder="English Description"></textarea>
+    </div>
+  </div>
+
+  <div class="form-row i18n-field" style="flex-direction:column; align-items:stretch;">
+    <div class="form-label" style="text-align:left; padding:0 0 8px 0;">日文描述</div>
+    <div class="form-control">
+      <textarea id="fDescJa" placeholder="日本語説明"></textarea>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======= 其他信息 ======= -->
+<div class="tab-pane" data-pane="other">
+
+  <div class="form-row">
+    <div class="form-label">商品重量</div>
+    <div class="form-control" style="display:flex;gap:10px;align-items:center;">
+      <input type="number" id="fWeight" step="0.000" class="short" placeholder="0.000">
+      <select id="fWeightUnit" class="short" style="width:auto;">
+        <option value="g">克(g)</option>
+        <option value="kg">千克(kg)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商品库存数量</div>
+    <div class="form-control">
+      <input type="number" id="fStock" class="short" value="100">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">库存警告数量</div>
+    <div class="form-control">
+      <input type="number" id="fStockWarn" class="short" value="1">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">加入推荐</div>
+    <div class="form-control">
+      <label class="checkbox-item"><input type="checkbox" id="fIsBest"> 精品</label>
+      <label class="checkbox-item"><input type="checkbox" id="fIsNew"> 新品</label>
+      <label class="checkbox-item"><input type="checkbox" id="fIsHot"> 热销</label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">上架</div>
+    <div class="form-control">
+      <label class="checkbox-item">
+        <input type="checkbox" id="fOnSale" checked> 打勾表示允许销售，否则不允许销售
+      </label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">能作为普通商品销售</div>
+    <div class="form-control">
+      <label class="checkbox-item">
+        <input type="checkbox" id="fNormalSale" checked> 打勾表示能作为普通商品销售，否则只能作为配件或赠品销售
+      </label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">是否为免运费商品</div>
+    <div class="form-control">
+      <label class="checkbox-item">
+        <input type="checkbox" id="fFreeShipping"> 打勾表示此商品不会产生运费，否则按照正常运费计算
+      </label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商品关键词</div>
+    <div class="form-control">
+      <input type="text" id="fKeywords" style="width:400px;" placeholder="用空格分隔">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商品简单描述</div>
+    <div class="form-control">
+      <textarea id="fBrief" style="height:60px;"></textarea>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商家备注<span class="tip-icon" title="仅供商家自己看的信息">?</span></div>
+    <div class="form-control">
+      <textarea id="fRemark" style="height:60px;" placeholder="仅供商家自己看的信息"></textarea>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">商品类型</div>
+    <div class="form-control">
+      <select id="fGoodsType" style="width:200px;">
+        <option value="0">普通商品</option>
+        <option value="1">虚拟商品</option>
+        <option value="2">FAP组合</option>
+      </select>
+    </div>
+  </div>
+
+</div>
+
+<!-- ======= 商品属性 ======= -->
+<div class="tab-pane" data-pane="attr">
+
+  <div id="attrWrap" style="margin-top:10px;">
+
+    <table width="100%" id="attrTable" class="main-table" border="0" cellpadding="0" cellspacing="1">
+      <!-- ===== 基础属性 (单行) ===== -->
+      <tr>
+        <td class="attr-label" style="width:150px;">成品编号</td>
+        <td>
+          中文<input type="text" data-attr="code" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="code" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="code" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">&nbsp;</td>
+        <td>
+          中文<input type="text" data-attr="code2" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="code2" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="code2" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">尺寸规格</td>
+        <td>
+          中文<input type="text" data-attr="size_spec" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="size_spec" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="size_spec" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">是否有货</td>
+        <td>
+          中文<input type="text" data-attr="stock" data-lang="zh" class="attr-input" style="width:120px;" placeholder="如: 有货 / 缺货">
+          英文<input type="text" data-attr="stock" data-lang="en" class="attr-input" style="width:120px;" placeholder="In Stock / Out of Stock">
+          日文<input type="text" data-attr="stock" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">原产</td>
+        <td>
+          中文<input type="text" data-attr="origin" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="origin" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="origin" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">适用性别</td>
+        <td>
+          中文<input type="text" data-attr="gender" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="gender" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="gender" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">适用年龄</td>
+        <td>
+          中文<input type="text" data-attr="age" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="age" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="age" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+
+      <!-- ===== 颜色 (可多行, [+]/[-] 按钮) ===== -->
+      <tbody id="attrColorBody"></tbody>
+
+      <!-- ===== 尺寸 (可多行, [+]/[-] 按钮) ===== -->
+      <tbody id="attrSizeBody"></tbody>
+
+      <!-- ===== 礼物包装 (可多行, [+]/[-] 按钮) ===== -->
+      <tbody id="attrGiftBody"></tbody>
+
+      <!-- ===== 其他属性 ===== -->
+      <tr>
+        <td class="attr-label" style="width:150px;">系列</td>
+        <td>
+          中文<input type="text" data-attr="series" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="series" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="series" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">主题</td>
+        <td>
+          中文<input type="text" data-attr="theme" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="theme" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="theme" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">价格区间</td>
+        <td>
+          中文<input type="text" data-attr="price_range" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="price_range" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="price_range" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">金属</td>
+        <td>
+          中文<input type="text" data-attr="metal" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="metal" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="metal" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+      <tr>
+        <td class="attr-label" style="width:150px;">材质</td>
+        <td>
+          中文<input type="text" data-attr="material" data-lang="zh" class="attr-input" style="width:120px;">
+          英文<input type="text" data-attr="material" data-lang="en" class="attr-input" style="width:120px;">
+          日文<input type="text" data-attr="material" data-lang="ja" class="attr-input" style="width:120px;">
+        </td>
+      </tr>
+    </table>
+
+  </div>
+</div>
+
+<!-- ======= 商品相册 ======= -->
+<div class="tab-pane" data-pane="album">
+
+  <div id="albumList"></div>
+
+  <div style="margin-top:15px;">
+    <button class="btn" onclick="Album.add()">[+] 图片描述 / 上传文件</button>
+  </div>
+
+</div>
+
+<!-- ======= 关联商品 ======= -->
+<div class="tab-pane" data-pane="link">
+
+  <div class="form-row" style="border:none; margin-bottom:20px;">
+    <div class="form-label">筛选商品</div>
+    <div class="form-control" style="display:flex; gap:10px;">
+      <select id="linkFilterCat" style="width:150px;">
+        <option value="">所有分类</option>
+      </select>
+      <select id="linkFilterTag" style="width:150px;">
+        <option value="">所有标签</option>
+      </select>
+      <input type="text" id="linkFilterKw" placeholder="">
+      <button class="btn btn-red btn-add" onclick="Link.search()">搜索</button>
+    </div>
+  </div>
+
+  <div class="form-row" style="border:none;">
+    <div class="form-label"></div>
+    <div class="form-control">
+      <div class="rel-box">
+        <div>
+          <div style="font-size:12px; color:#888; margin-bottom:6px;">可选商品</div>
+          <div class="rel-list" id="linkAvailable"></div>
+        </div>
+        <div class="rel-arrows">
+          <label class="checkbox-item" style="display:block; margin-bottom:6px;">
+            <input type="radio" name="linkMode" checked> 单向关联
+          </label>
+          <label class="checkbox-item" style="display:block; margin-bottom:10px;">
+            <input type="radio" name="linkMode"> 双向关联
+          </label>
+          <button onclick="Link.add()">»</button>
+          <button onclick="Link.addAll()">»»</button>
+          <button onclick="Link.remove()">«</button>
+          <button onclick="Link.removeAll()">««</button>
+        </div>
+        <div style="flex:1;">
+          <div style="font-size:12px; color:#888; margin-bottom:6px;">跟该商品关联的商品</div>
+          <div class="rel-list" id="linkRelated"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /tab-content -->
+
+<!-- 底部操作条 -->
+<div class="footer-bar">
+  <button class="btn btn-save" onclick="FormManager.save()">确定</button>
+  <button class="btn btn-red" onclick="FormManager.reset()">重置</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ======= Tab 切换 =======
+document.querySelectorAll('.tab-item').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelector(`.tab-pane[data-pane="${tab.dataset.tab}"]`).classList.add('active');
+    // 切到关联商品 Tab 时刷新分类筛选下拉（分类管理可能刚改了）
+    if (tab.dataset.tab === 'link') {
+      loadCategoriesToFilter();
+    }
+  });
+});
+
+// ======= Toast =======
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'ok');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ======= 分类加载（虚拟父分组 + 实体分类） =======
+// 把 /api/categories 数据同时填入主分类下拉 fCategory 和关联商品筛选下拉 linkFilterCat
+// 返回 Promise，让 initEditMode 可以 await 等下拉填好再回填
+var _catLoadPromise = null;
+
+function loadCategoriesToAll() {
+  _catLoadPromise = fetch('../../api/categories').then(r => r.json()).then(data => {
+    if (!data.data) return;
+    const sel = document.getElementById('fCategory');
+    const filterSel = document.getElementById('linkFilterCat');
+    const curSel = sel ? sel.value : '';
+    const curFilter = filterSel ? filterSel.value : '';
+    if (sel) sel.innerHTML = '';
+    if (filterSel) filterSel.innerHTML = '<option value="">所有分类</option>';
+
+    data.data.forEach(group => {
+      if (group.name === 'SISSOFASHION') return;
+      if (group.virtual && group.children && group.children.length > 0) {
+        if (sel) {
+          const og = document.createElement('optgroup');
+          og.label = group.name;
+          group.children.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
+        }
+        if (filterSel) {
+          group.children.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            filterSel.appendChild(opt);
+          });
+        }
+      } else if (group.virtual && (!group.children || group.children.length === 0)) {
+        if (sel) {
+          const og = document.createElement('optgroup');
+          og.label = group.name + '（暂无子分类）';
+          sel.appendChild(og);
+        }
+      } else {
+        if (sel) {
+          const opt = document.createElement('option');
+          opt.value = group.name;
+          opt.textContent = group.name + '（顶级）';
+          sel.appendChild(opt);
+        }
+        if (filterSel) {
+          const opt = document.createElement('option');
+          opt.value = group.name;
+          opt.textContent = group.name;
+          filterSel.appendChild(opt);
+        }
+      }
+    });
+    if (sel && curSel) sel.value = curSel;
+    if (filterSel && curFilter) filterSel.value = curFilter;
+  }).catch(()=>{});
+}
+
+// 仅刷新关联商品筛选下拉（切 Tab 时调用）
+// 跟 fCategory 用一样的虚拟父分组 + 实体分类 optgroup 结构
+function loadCategoriesToFilter() {
+  fetch('../../api/categories').then(r => r.json()).then(data => {
+    if (!data.data) return;
+    const filterSel = document.getElementById('linkFilterCat');
+    if (!filterSel) return;
+    const cur = filterSel.value;
+    filterSel.innerHTML = '<option value="">所有分类</option>';
+    data.data.forEach(group => {
+      if (group.name === 'SISSOFASHION') return;
+      if (group.virtual && group.children && group.children.length > 0) {
+        // 虚拟父分类 → optgroup
+        const og = document.createElement('optgroup');
+        og.label = group.name;
+        group.children.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.name;
+          opt.textContent = c.name;
+          og.appendChild(opt);
+        });
+        filterSel.appendChild(og);
+      } else if (group.virtual && (!group.children || group.children.length === 0)) {
+        // 空虚拟父分类也显示
+        const og = document.createElement('optgroup');
+        og.label = group.name + '（暂无子分类）';
+        filterSel.appendChild(og);
+      } else {
+        // 顶级实体分类
+        const opt = document.createElement('option');
+        opt.value = group.name;
+        opt.textContent = group.name + '（顶级）';
+        filterSel.appendChild(opt);
+      }
+    });
+    if (cur) filterSel.value = cur;
+  }).catch(()=>{});
+}
+
+// 页面加载时初始化
+loadCategoriesToAll();
+
+// ======= 促销价开关 =======
+const Promo = {
+  toggle() {
+    const checked = document.getElementById('fPromoEnable').checked;
+    document.getElementById('fPromoPrice').disabled = !checked;
+    if (!checked) document.getElementById('fPromoPrice').value = '';
+  }
+};
+
+// ======= 图片上传 =======
+const Upload = {
+  preview(input, previewId, hiddenId) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById(previewId).innerHTML = `<img src="${e.target.result}">`;
+        document.getElementById(hiddenId).value = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  },
+  urlPreview(url, previewId, hiddenId) {
+    if (url && /^https?:\/\/.+\.(jpg|jpeg|png|gif|webp)$/i.test(url)) {
+      document.getElementById(previewId).innerHTML = `<img src="${url}">`;
+      document.getElementById(hiddenId).value = url;
+    }
+  },
+  clear(previewId, hiddenId) {
+    document.getElementById(previewId).innerHTML = '未选择';
+    document.getElementById(hiddenId).value = '';
+  }
+};
+
+// ======= 商品属性 =======
+const Attr = {
+  // 三个可动态添加的属性组
+  colors: [],
+  sizes: [],
+  gifts: [],
+
+  render() {
+    // 每组初始保证有一行可编辑（如果还没填数据）
+    if (this.colors.length === 0) this.colors.push({ zh:'', en:'', ja:'', price:'', big_img:'', small_img:'' });
+    if (this.sizes.length === 0)  this.sizes.push({ zh:'', en:'', ja:'', price:'', big_img:'', small_img:'' });
+    if (this.gifts.length === 0)  this.gifts.push({ zh:'', en:'', ja:'', price:'', big_img:'', small_img:'' });
+    this.drawColors();
+    this.drawSizes();
+    this.drawGifts();
+  },
+
+  // ============ 通用：渲染一个属性组到 tbody ============
+  drawGroup(tbodyId, dataArr, label) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    // 保证每组至少有一行可编辑（空数组时自动 push 一个空对象）
+    if (dataArr.length === 0) {
+      dataArr.push({ zh:'', en:'', ja:'', price:'', big_img:'', small_img:'' });
+    }
+    let html = '';
+    dataArr.forEach((item, i) => {
+      const isFirst = i === 0;
+      const btnHtml = isFirst
+        ? `<a href="javascript:;" onclick="Attr.addGroup('${label}')" style="color:#060; font-weight:bold; text-decoration:none;">[+]</a>${label}`
+        : `<a href="javascript:;" onclick="Attr.delGroup('${label}',${i})" style="color:#e33; font-weight:bold; text-decoration:none;">[-]</a>${label}`;
+
+      html += `<tr>`;
+      html += `<td class="attr-label" style="width:150px;">${btnHtml}</td>`;
+      html += `<td>`;
+      html += `中文<input type="text" value="${item.zh||''}" onchange="Attr.updateGroup('${label}',${i},'zh',this.value)" style="width:180px;">`;
+      html += ` 英文<input type="text" value="${item.en||''}" onchange="Attr.updateGroup('${label}',${i},'en',this.value)" style="width:180px;">`;
+      html += ` 日文<input type="text" value="${item.ja||''}" onchange="Attr.updateGroup('${label}',${i},'ja',this.value)" style="width:180px;">`;
+      html += ` 属性价格<input type="text" value="${item.price||''}" onchange="Attr.updateGroup('${label}',${i},'price',this.value)" style="width:60px;" placeholder="0.00" maxlength="10">`;
+      // 大图
+      html += `<span style="margin-left:10px;">`;
+      if (item.big_img) {
+        html += `<span><a href="${item.big_img}" target="_blank"><img src="${item.big_img}" width="30" height="30" align="absmiddle" style="border:1px solid #eee;"></a></span> `;
+      }
+      html += `属性大图：<input style="width:120px; display:inline-block;" type="file" accept="image/*" onchange="Attr.uploadImg('${label}',${i},'big',this)">`;
+      html += `</span>`;
+      // 小图
+      html += `<span style="margin-left:5px;">`;
+      if (item.small_img) {
+        html += `<span><a href="${item.small_img}" target="_blank"><img src="${item.small_img}" width="30" height="30" align="absmiddle" style="border:1px solid #eee;"></a></span> `;
+      }
+      html += `属性小图：<input style="width:120px; display:inline-block;" type="file" accept="image/*" onchange="Attr.uploadImg('${label}',${i},'small',this)">`;
+      html += `</span>`;
+      html += `</td></tr>`;
+    });
+    tbody.innerHTML = html;
+  },
+
+  drawColors() { this.drawGroup('attrColorBody', this.colors, '颜色'); },
+  drawSizes()  { this.drawGroup('attrSizeBody',  this.sizes,  '尺寸'); },
+  drawGifts()  { this.drawGroup('attrGiftBody',  this.gifts,  '礼物包装'); },
+
+  // ============ 通用 CRUD ============
+  _getArr(label) {
+    if (label === '颜色') return this.colors;
+    if (label === '尺寸') return this.sizes;
+    if (label === '礼物包装') return this.gifts;
+    return null;
+  },
+  _drawByLabel(label) {
+    if (label === '颜色') this.drawColors();
+    else if (label === '尺寸') this.drawSizes();
+    else if (label === '礼物包装') this.drawGifts();
+  },
+  addGroup(label) {
+    const arr = this._getArr(label);
+    if (arr) { arr.push({ zh:'', en:'', ja:'', price:'', big_img:'', small_img:'' }); this._drawByLabel(label); }
+  },
+  delGroup(label, idx) {
+    const arr = this._getArr(label);
+    if (arr) { arr.splice(idx, 1); this._drawByLabel(label); }
+  },
+  updateGroup(label, idx, key, val) {
+    const arr = this._getArr(label);
+    if (arr) arr[idx][key] = val;
+  },
+  uploadImg(label, idx, size, input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const url = e.target.result;
+      const arr = this._getArr(label);
+      if (arr) {
+        if (size === 'big') arr[idx].big_img = url;
+        else arr[idx].small_img = url;
+        this._drawByLabel(label);
+      }
+    };
+    reader.readAsDataURL(file);
+  },
+
+  // ============ 兼容旧颜色 API ============
+  addColor()  { this.addGroup('颜色'); },
+  delColor(i) { this.delGroup('颜色', i); },
+  updateColor(i,k,v) { this.colors[i][k]=v; },
+};
+
+// ======= 商品相册 =======
+const Album = {
+  rows: [],
+  add() {
+    this.rows.push({ desc: '', file: '' });
+    this.render();
+  },
+  remove(i) {
+    this.rows.splice(i, 1);
+    this.render();
+  },
+  render() {
+    const html = this.rows.map((r, i) => {
+      const hasImg = r.file && (r.file.startsWith('data:') || r.file.startsWith('http') || r.file.startsWith('../'));
+      return `
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:10px; border:1px solid #eee;">
+        <div style="width:60px; height:60px; border:1px solid #ddd; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#f9f9f9; flex-shrink:0;">
+          ${hasImg ? `<img src="${r.file}" style="max-width:100%; max-height:100%; object-fit:cover;">` : '<span style="color:#ccc; font-size:11px;">暂无图</span>'}
+        </div>
+        <input type="text" placeholder="图片描述" style="width:160px; padding:5px 8px; border:1px solid #dcdfe6;" value="${r.desc}" onchange="Album.rows[${i}].desc=this.value">
+        <label style="cursor:pointer; border:1px solid #ddd; padding:4px 12px; border-radius:2px; font-size:12px;">
+          选择文件
+          <input type="file" accept="image/*" onchange="Album.onFile(this, ${i})" style="display:none;">
+        </label>
+        <input type="text" placeholder="外部图片链接(可选)" style="width:200px; padding:5px 8px; border:1px solid #dcdfe6;" value="${r.file.startsWith('data:') ? '' : r.file}" onchange="Album.rows[${i}].file=this.value; Album.render();">
+        <button class="btn" style="border-color:#e74c3c; color:#e74c3c;" onclick="Album.remove(${i})">×</button>
+      </div>
+    `}).join('');
+    document.getElementById('albumList').innerHTML = html;
+  },
+  onFile(input, i) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        this.rows[i].file = e.target.result;
+        this.render();  // ✅ 关键修复: 上传后立即刷新, 显示图片预览!
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+};
+
+// ======= 关联商品 =======
+const Link = {
+  available: [],
+  related: [],
+  selectedAvail: [],
+  search() {
+    fetch('../../api/products').then(r => r.json()).then(data => {
+      this.available = data.data || [];
+      this.render();
+    }).catch(()=>{});
+  },
+  render() {
+    const makeList = (arr, related) => arr.map(p =>
+      `<div class="item" onclick="Link.toggleSelect(${p.id}, ${related})">${p.id} - ${p.title} (¥${p.price})</div>`
+    ).join('') || '<div style="color:#bbb; text-align:center; padding:20px;">暂无数据</div>';
+    document.getElementById('linkAvailable').innerHTML = makeList(this.available, false);
+    document.getElementById('linkRelated').innerHTML = makeList(this.related, true);
+  },
+  toggleSelect(id, related) {
+    const list = related ? this.related : this.available;
+    const idx = list.findIndex(p => p.id === id);
+    if (idx >= 0) list.splice(idx, 1);
+    else {
+      const src = related ? this.available : this.related;
+      const found = src.find(p => p.id === id);
+      if (found) { list.push(found); src.splice(src.indexOf(found), 1); }
+    }
+    this.render();
+  },
+  add() { /* 简化 */ toast('请先搜索并选择商品'); },
+  addAll() { this.related = [...this.related, ...this.available]; this.available = []; this.render(); },
+  remove() { toast('请先选择关联商品移除'); },
+  removeAll() { this.available = [...this.available, ...this.related]; this.related = []; this.render(); }
+};
+
+// ======= 表单提交 =======
+const FormManager = {
+  // URL 路径处理（页面在 admin/pages/ 下，需要回到根目录）
+  apiBase: '../../../api',
+  
+  // 编辑模式 ID（null = 新增）
+  editId: null,
+
+  save() {
+    const title = document.getElementById('fTitle').value.trim();
+    if (!title) return toast('请填写商品名称', 'err');
+    
+    const price = parseFloat(document.getElementById('fPrice').value);
+    if (!price || price <= 0) return toast('请填写本店售价', 'err');
+    
+    const category = document.getElementById('fCategory').value || '其他';
+    
+    // 处理图片（data URL 直接存，URL 直接用）
+    let image = '';
+    const imgData = document.getElementById('fImageData').value;
+    const imgUrl = document.getElementById('fImageUrl').value;
+    if (imgData) {
+      // 文件选择 / URL输入写入 —— 直接用（后端自动识别 dataURL 存文件）
+      console.log('[IMG] → fImageData len=' + imgData.length + ' prefix=' + imgData.substring(0, 30));
+      image = imgData;
+    } else if (imgUrl) {
+      console.log('[IMG] → fImageUrl: ' + imgUrl);
+      image = imgUrl;
+    } else {
+      console.log('[IMG] → NO IMAGE');
+    }
+    console.log('[IMG] final image len=' + image.length + ' prefix=' + image.substring(0, 30));
+    
+    const body = {
+      title,
+      code: document.getElementById('fCode').value.trim() || '',
+      category,
+      price,
+      market_price: parseFloat(document.getElementById('fMarketPrice').value) || 0,
+      point_gift: parseInt(document.getElementById('fPointGift').value) || -1,
+      point_spend: parseInt(document.getElementById('fPointSpend').value) || 0,
+      promo_enable: document.getElementById('fPromoEnable').checked,
+      promo_price: parseFloat(document.getElementById('fPromoPrice').value) || 0,
+      promo_start: document.getElementById('fPromoStart').value,
+      promo_end: document.getElementById('fPromoEnd').value,
+      image,
+      desc: document.getElementById('fDesc').value,
+      desc_en: document.getElementById('fDescEn').value,
+      desc_ja: document.getElementById('fDescJa').value,
+      title_en: document.getElementById('fTitleEn').value,
+      title_ja: document.getElementById('fTitleJa').value,
+      stock: parseInt(document.getElementById('fStock').value) || 1,
+      stock_warn: parseInt(document.getElementById('fStockWarn').value) || 1,
+      weight: parseFloat(document.getElementById('fWeight').value) || 0,
+      on_sale: document.getElementById('fOnSale').checked,
+      keywords: document.getElementById('fKeywords').value,
+      brief: document.getElementById('fBrief').value,
+      remark: document.getElementById('fRemark').value,
+      is_best: document.getElementById('fIsBest').checked,
+      is_new: document.getElementById('fIsNew').checked,
+      is_hot: document.getElementById('fIsHot').checked,
+      album: Album.rows.filter(r => r.file),
+
+      // ===== 收集颜色/尺寸/礼物包装属性 =====
+      colors: Attr.colors.filter(c => c.zh || c.en || c.big_img),
+      sizes:  Attr.sizes.filter(c => c.zh || c.en || c.big_img),
+      gifts:  Attr.gifts.filter(c => c.zh || c.en || c.big_img),
+
+      // ===== 收集基础属性（成品编号/尺寸规格/材质...）=====
+      // 从所有 data-attr input 里按三语言收集
+      attrs: (function() {
+        const keys = ['code','size_spec','stock','origin','gender','age','series','theme','price_range','metal','material'];
+        const result = {};
+        keys.forEach(function(k) {
+          const zh = document.querySelector(`input[data-attr="${k}"][data-lang="zh"]`);
+          const en = document.querySelector(`input[data-attr="${k}"][data-lang="en"]`);
+          const ja = document.querySelector(`input[data-attr="${k}"][data-lang="ja"]`);
+          if (zh || en || ja) {
+            result[k] = {
+              zh: zh ? zh.value : '',
+              en: en ? en.value : '',
+              ja: ja ? ja.value : '',
+            };
+          }
+        });
+        return result;
+      })(),
+    };
+    
+    // 区分 add / update
+    const isEdit = !!this.editId;
+    const url = isEdit ? `${this.apiBase}/product/update` : `${this.apiBase}/product/add`;
+    if (isEdit) body.id = parseInt(this.editId);
+
+    fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    }).then(r => r.json()).then(data => {
+      if (data.code === 0) {
+        toast(isEdit ? `商品更新成功！ID: #${this.editId}` : `商品创建成功！ID: #${data.id}`, 'ok');
+        setTimeout(() => { location.href = 'products.html'; }, 1500);
+      } else {
+        toast(data.msg || (isEdit ? '更新失败' : '创建失败'), 'err');
+      }
+    }).catch(e => toast('网络错误: ' + e.message, 'err'));
+  },
+  
+  // 将 dataURL 转文件并上传（简单方式：直接存 data URL 或写文件）
+  uploadImage(dataUrl, sync) {
+    // 简化处理：直接用 data URL 作为临时方案
+    // 正式版应该把 base64 解码存到 images/goods_img/ 目录
+    return dataUrl;
+  },
+  
+  reset() {
+    if (!confirm('确定重置所有字段？')) return;
+    document.querySelectorAll('input[type=text], input[type=number], input[type=date], textarea').forEach(i => i.value = '');
+    document.querySelectorAll('input[type=checkbox]').forEach(c => {
+      if (c.id === 'fOnSale' || c.id === 'fAutoThumb') c.checked = true;
+      else c.checked = false;
+    });
+    Album.rows = []; Album.render();
+    Upload.clear('imgPreview', 'fImageData');
+    Upload.clear('thumbPreview', 'fThumbData');
+    document.getElementById('fStock').value = '1';
+    document.getElementById('fStockWarn').value = '1';
+    document.getElementById('fPointGift').value = '-1';
+    document.getElementById('fPointSpend').value = '0';
+    toast('已重置', 'ok');
+  }
+};
+
+// 页面加载完自动加载关联商品列表
+Link.search();
+
+// ======= 编辑模式初始化 =======
+(function initEditMode() {
+  // 无论新增/编辑，先渲染三个属性组（颜色/尺寸/礼物包装）的空行
+  Attr.render();
+
+  const params = new URLSearchParams(location.search);
+  const pid = params.get('id');
+  if (!pid) return; // 新增模式，不做事
+
+  const id = parseInt(pid);
+  if (!id || id <= 0) return;
+
+  FormManager.editId = id;
+
+  // 改标题
+  document.getElementById('pageTitle').textContent = `管理中心 - 编辑商品 #${id}`;
+  document.getElementById('htmlTitle').textContent = `管理中心 - 编辑商品 #${id}`;
+
+  // 从新 API 加载单个商品完整数据
+  fetch('../../api/product/' + id).then(r => r.json()).then(data => {
+    if (data.code !== 0) {
+      toast('API 错误: ' + data.msg, 'err');
+      return;
+    }
+    const p = data.data;
+
+    // ---- 回填基础字段 ----
+    const f = (elId, val) => {
+      const el = document.getElementById(elId);
+      if (el && val !== undefined && val !== null) el.value = val;
+    };
+
+    // 分类特殊处理：等 loadCategoriesToAll 填完下拉再选值，防止 race condition
+    const fillRest = () => {
+      f('fTitle', p.title);
+      f('fTitleEn', p.title_en);
+      f('fTitleJa', p.title_ja);
+      f('fCode', p.code);
+      f('fPrice', p.price);
+      f('fMarketPrice', p.market_price !== undefined ? p.market_price : p.price);
+      f('fStock', p.stock);
+      f('fWeight', p.weight);
+      f('fKeywords', p.keywords);
+      f('fBrief', p.brief_desc);
+      f('fPointSpend', p.balance_buy);
+      f('fStockWarn', p.warn_quantity);
+      if (p.on_sale !== undefined) {
+        const cb = document.getElementById('fOnSale');
+        if (cb) cb.checked = !!p.on_sale;
+      }
+      if (p.can_normal_sale !== undefined) {
+        const cb2 = document.getElementById('fNormalSale');
+        if (cb2) cb2.checked = !!p.can_normal_sale;
+      }
+    };
+
+    // 等分类下拉填充好（_catLoadPromise 是 loadCategoriesToAll 返回的 promise）
+    const doFill = () => {
+      f('fCategory', p.category); // 等下拉有 option 了才选
+      fillRest();
+    };
+    if (_catLoadPromise && typeof _catLoadPromise.then === 'function') {
+      _catLoadPromise.then(doFill).catch(() => { f('fCategory', p.category); fillRest(); });
+    } else {
+      doFill();
+    }
+
+    // 图片预览
+    if (p.image) {
+      f('fImageUrl', p.image);
+      const imgEl = document.getElementById('imgPreview');
+      const safeImg = p.image.replace(/"/g, '&quot;');
+      if (imgEl) imgEl.innerHTML = `<img src="../../${safeImg}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null;this.outerHTML='<div style=\\'color:#999;font-size:12px;padding:20px;text-align:center;border:1px dashed #ccc;\\'>图片文件不存在，请将图片放到 <code>${safeImg}</code> 对应的磁盘路径下</div>'">`;
+      const thumb = p.image.replace('goods_img', 'thumb_img').replace('_G_', '_thumb_G_').replace('_P_', '_thumb_P_');
+      f('fThumbUrl', thumb);
+      const thEl = document.getElementById('thumbPreview');
+      const safeThumb = thumb.replace(/"/g, '&quot;');
+      if (thEl) thEl.innerHTML = `<img src="../../${safeThumb}" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null;this.outerHTML='<div style=\\'color:#999;font-size:11px;padding:10px;text-align:center;border:1px dashed #eee;\\'>缩略图不存在</div>'">`;
+    }
+
+    if (p.on_sale !== undefined) {
+      const cb = document.getElementById('fOnSale');
+      if (cb) cb.checked = !!p.on_sale;
+    }
+
+    // 其他信息 Tab 的复选框回填
+    var flagMap = {fIsNew: 'is_new', fIsHot: 'is_hot', fIsBest: 'is_best'};
+    Object.keys(flagMap).forEach(function(id){
+      const el = document.getElementById(id);
+      const val = p[flagMap[id]];
+      if (el && val !== undefined) el.checked = !!val;
+    });
+
+    // =============================================
+    // ✅ Tab 1: 详细描述 — 回填三语言 desc-block
+    // =============================================
+    const stripHtml = (s) => {
+      if (!s) return '';
+      return s.replace(/<[^>]+>/g, '').trim();
+    };
+    if (p.desc_blocks) {
+      f('fDesc', stripHtml(p.desc_blocks.zh));
+      f('fDescEn', stripHtml(p.desc_blocks.en) || p.desc_en);
+      f('fDescJa', stripHtml(p.desc_blocks.ja) || p.desc_ja);
+    } else {
+      // CSV 导入的商品：只有 desc 字段
+      f('fDesc', stripHtml(p.desc));
+      f('fDescEn', p.desc_en || '');
+      f('fDescJa', p.desc_ja || '');
+    }
+
+    // =============================================
+    // ✅ Tab 2: 其他信息 — 回填到编辑器（不覆盖 innerHTML！）
+    // =============================================
+    if (p.other_info && p.other_info.length > 0) {
+      const labelToKey = {
+        '成品编号': 'code', '货号': 'code', '商品编码': 'code',
+        '尺寸规格': 'size_spec', '尺寸': 'size_spec', '规格': 'size_spec',
+        '是否有货': 'stock', '库存': 'stock', '有货': 'stock',
+        '原产': 'origin', '产地': 'origin',
+        '适用性别': 'gender', '性别': 'gender',
+        '适用年龄': 'age', '年龄': 'age',
+        '系列': 'series',
+        '主题': 'theme',
+        '价格区间': 'price_range',
+        '金属': 'metal',
+        '材质': 'material', '面料': 'material',
+      };
+      p.other_info.forEach(function(item) {
+        const key = labelToKey[item.label];
+        if (key) {
+          const zhInput = document.querySelector(`input[data-attr="${key}"][data-lang="zh"]`);
+          if (zhInput && !zhInput.value) zhInput.value = item.value;
+        }
+      });
+    }
+
+    // =============================================
+    // ✅ Tab 3: 商品属性 — 回填颜色
+    // =============================================
+    if (p.colors && p.colors.length > 0) {
+      Attr.colors = p.colors.map(function(c) {
+        // 兼容两种格式：
+        //   SISSO_DATA 风格: {zh, en, ja, price, big_img, small_img}
+        //   老爬虫风格: {display_name, name, image}
+        let bigImg = c.big_img || c.image || '';
+        let smallImg = c.small_img || '';
+        // 图片路径规范化（去掉重复的 ../../ 前缀）
+        [bigImg, smallImg] = [bigImg, smallImg].map(function(img) {
+          if (!img) return '';
+          // 已经是 data: 或 http(s) 直接用
+          if (img.startsWith('data:') || img.startsWith('http')) return img;
+          // 去掉多余的 ../../ 前缀（页面在 admin/pages/ 下）
+          img = img.replace(/^[\.\/]+/, '');
+          return '../../' + img;
+        });
+        return {
+          zh: c.zh || c.display_name || c.name || '',
+          en: c.en || c.name_en || '',
+          ja: c.ja || c.name_ja || '',
+          price: c.price || '',
+          big_img: bigImg,
+          small_img: smallImg
+        };
+      });
+      Attr.drawColors();
+    } else {
+      Attr.colors = [];
+      Attr.drawColors();
+    }
+
+    // ✅ 回填尺寸和礼物包装
+    function _norm(arr) {
+      if (!arr || !arr.length) return null;
+      return arr.map(function(c) {
+        let bigImg = c.big_img || c.image || '';
+        let smallImg = c.small_img || '';
+        [bigImg, smallImg] = [bigImg, smallImg].map(function(img) {
+          if (!img || img.startsWith('data:') || img.startsWith('http')) return img || '';
+          return '../../' + img.replace(/^[\.\/]+/, '');
+        });
+        return { zh: c.zh || c.display_name || c.name || '', en: c.en || '', ja: c.ja || '', price: c.price || '', big_img: bigImg, small_img: smallImg };
+      });
+    }
+    Attr.sizes = _norm(p.sizes) || _norm(p.attrs) || [];
+    Attr.gifts = _norm(p.gifts) || [];
+    Attr.drawSizes();
+    Attr.drawGifts();
+
+    // =============================================
+    // ✅ Tab 4: 商品相册 — 回填到 Album 对象
+    // =============================================
+    if (p.album && p.album.length > 0) {
+      Album.rows = p.album.map(function(a) {
+        let f = a.file || '';
+        if (f && !f.startsWith('http') && !f.startsWith('data:')) {
+          f = '../../' + f.replace(/^[\.\/]+/, '');
+        }
+        return { file: f, desc: '' };
+      });
+      Album.render();
+    }
+
+    toast('已加载商品数据 #' + id, 'ok');
+  }).catch(e => toast('加载商品失败: ' + e.message, 'err'));
+})();
+</script>
+</body>
+</html>

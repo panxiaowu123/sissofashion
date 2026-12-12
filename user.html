@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>会员中心_SISSOFASHION</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<script type="text/javascript" src="js/jquery-1.11.3.min.js"></script>
+<script type="text/javascript" src="js/auth-modal.js?v7"></script>
+<script type="text/javascript" src="js/i18n.js?v7"></script>
+<link type="text/css" rel="stylesheet" href="themes/sisso/css/base.css" />
+<link rel="stylesheet" type="text/css" href="themes/sisso/css/sisso.css"/>
+<style>
+/* 会员中心专用样式 */
+.member-wrap { max-width: 1200px; margin: 0 auto; padding: 40px 20px 60px; }
+.member-crumbs { font-size: 13px; color: #999; margin-bottom: 20px; }
+.member-crumbs a { color: #999; text-decoration: none; }
+.member-crumbs a:hover { color: #B1945C; }
+.member-crumbs .sep { margin: 0 8px; }
+
+.member-layout { display: flex; gap: 30px; }
+.member-sidebar { width: 200px; flex-shrink: 0; }
+.member-sidebar ul { list-style: none; padding: 0; margin: 0; border: 1px solid #eee; border-radius: 4px; overflow: hidden; }
+.member-sidebar li { border-bottom: 1px solid #f5f5f5; }
+.member-sidebar li:last-child { border-bottom: none; }
+.member-sidebar a {
+    display: flex; align-items: center; padding: 14px 16px;
+    color: #555; text-decoration: none; font-size: 14px;
+    transition: all 0.15s;
+}
+.member-sidebar a:hover { background: #faf6ef; color: #B1945C; }
+.member-sidebar li.active a { background: #B1945C; color: #fff; }
+.member-sidebar a .m-icon { width: 20px; margin-right: 10px; text-align: center; }
+.member-sidebar .logout-btn {
+    display: block; width: 100%; padding: 14px;
+    text-align: center; background: #f5f5f5; border: none;
+    cursor: pointer; font-size: 14px; color: #666;
+    transition: all 0.15s;
+}
+.member-sidebar .logout-btn:hover { background: #e8e8e8; color: #c00; }
+
+.member-content { flex: 1; min-width: 0; }
+.member-section { display: none; }
+.member-section.active { display: block; }
+.member-section h2 {
+    font-size: 16px; font-weight: normal; color: #333;
+    padding-bottom: 12px; border-bottom: 2px solid #B1945C;
+    margin: 0 0 20px 0;
+}
+
+/* 欢迎页 */
+.welcome-box {
+    background: linear-gradient(135deg, #faf6ef 0%, #fff 100%);
+    border: 1px solid #f0e8d8; border-radius: 4px;
+    padding: 30px; margin-bottom: 24px;
+}
+.welcome-box h3 { margin: 0 0 8px; font-size: 20px; color: #333; }
+.welcome-box .sub { color: #888; font-size: 14px; margin-bottom: 18px; }
+.welcome-box .info-row { font-size: 14px; color: #666; margin: 6px 0; }
+.welcome-box .info-row label { display: inline-block; width: 110px; color: #999; }
+
+/* 通用表单 */
+.member-form { max-width: 520px; }
+.member-form .form-row { margin-bottom: 18px; display: flex; align-items: center; }
+.member-form label { width: 110px; flex-shrink: 0; font-size: 14px; color: #666; }
+.member-form input[type="text"], .member-form input[type="email"],
+.member-form input[type="tel"], .member-form input[type="password"],
+.member-form select {
+    flex: 1; padding: 9px 12px; border: 1px solid #ddd; border-radius: 3px;
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+}
+.member-form input:focus, .member-form select:focus { border-color: #B1945C; }
+.member-form .hint { font-size: 12px; color: #bbb; margin-left: 8px; }
+.member-form .btn {
+    padding: 10px 36px; background: #B1945C; color: #fff; border: none;
+    border-radius: 3px; font-size: 14px; cursor: pointer; letter-spacing: 1px;
+}
+.member-form .btn:hover { background: #9a7f4c; }
+
+/* 表格 */
+.member-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.member-table th, .member-table td {
+    padding: 12px; border-bottom: 1px solid #f0f0f0; text-align: left;
+}
+.member-table th { background: #fafafa; color: #666; font-weight: normal; }
+.member-table tr:hover td { background: #fafafa; }
+.member-table .empty-row td { text-align: center; color: #bbb; padding: 50px; }
+
+/* 收货地址 */
+.address-form { max-width: 640px; }
+.address-form .form-row { margin-bottom: 16px; }
+.address-form label { display: block; font-size: 13px; color: #666; margin-bottom: 5px; }
+.address-form input, .address-form select {
+    width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 3px;
+    font-size: 14px; outline: none; box-sizing: border-box;
+}
+.address-form input:focus, .address-form select:focus { border-color: #B1945C; }
+.address-form .btn {
+    display: inline-block; padding: 10px 32px; background: #B1945C; color: #fff;
+    border: none; border-radius: 3px; font-size: 14px; cursor: pointer;
+}
+
+/* 留言 */
+.msg-form textarea {
+    width: 100%; min-height: 150px; padding: 12px; border: 1px solid #ddd;
+    border-radius: 3px; font-size: 14px; outline: none; box-sizing: border-box;
+    resize: vertical; font-family: inherit;
+}
+.msg-form textarea:focus { border-color: #B1945C; }
+
+/* 积分 */
+.points-box {
+    background: linear-gradient(135deg, #fff8e1 0%, #fff 100%);
+    border: 1px solid #f0e8c8; border-radius: 4px;
+    padding: 30px; text-align: center;
+}
+.points-box .num { font-size: 48px; color: #B1945C; font-weight: bold; }
+.points-box .label { color: #999; font-size: 14px; margin-top: 8px; }
+.points-tips { margin-top: 20px; padding: 16px; background: #f9f9f9; border-radius: 4px; font-size: 13px; color: #888; line-height: 1.8; }
+
+/* 商品卡片（收藏列表） */
+.fav-item { display: flex; align-items: center; padding: 14px; border-bottom: 1px solid #f0f0f0; }
+.fav-item img { width: 80px; height: 80px; object-fit: cover; margin-right: 16px; border-radius: 2px; background: #f5f5f5; }
+.fav-info { flex: 1; }
+.fav-info .name { font-size: 14px; color: #333; margin-bottom: 4px; }
+.fav-info .price { color: #B1945C; font-size: 14px; }
+.fav-item .remove { color: #999; cursor: pointer; font-size: 13px; background: none; border: none; }
+.fav-item .remove:hover { color: #c00; }
+
+/* 未登录提示 */
+.guard {
+    text-align: center; padding: 80px 20px;
+}
+.guard .icon { font-size: 60px; margin-bottom: 16px; }
+.guard p { color: #999; font-size: 15px; }
+.guard .btn {
+    display: inline-block; padding: 10px 40px; margin-top: 20px;
+    background: #B1945C; color: #fff; border: none; border-radius: 3px;
+    font-size: 14px; cursor: pointer; text-decoration: none;
+}
+.guard .btn:hover { background: #9a7f4c; }
+
+/* 消息提示 */
+.member-msg {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 10px 24px; border-radius: 4px;
+    font-size: 14px; z-index: 10000; opacity: 0; transition: opacity 0.3s;
+}
+.member-msg.show { opacity: 0.95; }
+
+/* 收藏卡片网格 */
+.fav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    padding: 10px 0;
+}
+.fav-card {
+    border: 1px solid #e8e8e8;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #fff;
+    transition: box-shadow 0.2s;
+}
+.fav-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.08); border-color: #B1945C; }
+.fav-card .fav-img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    overflow: hidden;
+    background: #f7f7f7;
+}
+.fav-card .fav-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+.fav-card:hover .fav-img img { transform: scale(1.05); }
+.fav-card .fav-body {
+    padding: 12px;
+}
+.fav-card .fav-name {
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 6px;
+    line-height: 1.4;
+    height: 36px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.fav-card .fav-name a { color: #333; text-decoration: none; }
+.fav-card .fav-name a:hover { color: #B1945C; }
+.fav-card .fav-price {
+    color: #B1945C;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+.fav-card .fav-actions {
+    display: flex;
+    gap: 8px;
+}
+.fav-card .fav-actions button {
+    flex: 1;
+    padding: 7px 0;
+    font-size: 12px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    cursor: pointer;
+    background: #fff;
+    color: #666;
+    transition: all 0.15s;
+}
+.fav-card .fav-actions .btn-cart {
+    background: #B1945C;
+    border-color: #B1945C;
+    color: #fff;
+}
+.fav-card .fav-actions .btn-cart:hover { background: #9a7f48; border-color: #9a7f48; }
+.fav-card .fav-actions .btn-remove:hover { border-color: #c00; color: #c00; }
+.fav-card-empty {
+    grid-column: 1/-1;
+    text-align: center;
+    color: #bbb;
+    padding: 60px 0;
+    font-size: 14px;
+}
+.fav-card-empty .emoji { font-size: 48px; margin-bottom: 14px; }
+.fav-card-empty a { color: #B1945C; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- 登录保护检查 -->
+<div id="guard-root"></div>
+
+<!-- 顶部导航 -->
+<header id="member-header" style="display:none;">
+    <div style="max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;height:70px;border-bottom:1px solid #eee;">
+        <a href="index.html" style="text-decoration:none;color:inherit;">
+            <img src="themes/sisso/images/logo.png" style="height:40px;" alt="SISSOFASHION">
+        </a>
+        <div style="margin-left:auto;font-size:14px;color:#666;">
+            欢迎回来，<b id="greeting-name" style="color:#B1945C;"></b>
+            &nbsp;|&nbsp;
+            <a href="index.html" style="color:#999;text-decoration:none;">返回首页</a>
+        </div>
+    </div>
+</header>
+
+<!-- 会员中心主体 -->
+<div class="member-wrap" id="member-wrap" style="display:none;">
+    <div class="member-crumbs">
+        <a href="index.html">首页</a>
+        <span class="sep">›</span>
+        <span>账户</span>
+    </div>
+    
+    <div class="member-layout">
+        <!-- 左侧菜单 -->
+        <div class="member-sidebar">
+            <ul>
+                <li class="active" data-sec="welcome">
+                    <a href="javascript:;"><span class="m-icon">🏠</span>欢迎页</a>
+                </li>
+                <li data-sec="profile">
+                    <a href="javascript:;"><span class="m-icon">👤</span>用户信息</a>
+                </li>
+                <li data-sec="orders">
+                    <a href="javascript:;"><span class="m-icon">📦</span>我的订单</a>
+                </li>
+                <li data-sec="address">
+                    <a href="javascript:;"><span class="m-icon">📍</span>收货地址</a>
+                </li>
+                <li data-sec="favorites">
+                    <a href="javascript:;"><span class="m-icon">⭐</span>我的收藏</a>
+                </li>
+                <li data-sec="cart">
+                    <a href="javascript:;"><span class="m-icon">🛒</span>我的购物车</a>
+                </li>
+                <li data-sec="message">
+                    <a href="javascript:;"><span class="m-icon">💬</span>我的留言</a>
+                </li>
+                <li data-sec="comment">
+                    <a href="javascript:;"><span class="m-icon">📝</span>我的评论</a>
+                </li>
+                <li data-sec="points">
+                    <a href="javascript:;"><span class="m-icon">🎁</span>我的积分</a>
+                </li>
+            </ul>
+            <button class="logout-btn" onclick="memberLogout()">安全退出</button>
+        </div>
+        
+        <!-- 右侧内容 -->
+        <div class="member-content">
+            
+            <!-- 欢迎页 -->
+            <div class="member-section active" id="sec-welcome">
+                <h2>欢迎页</h2>
+                <div class="welcome-box">
+                    <h3>Jewelry测试 欢迎您回到 SISSOFASHION!</h3>
+                    <div class="sub">您的上一次登录时间：<span id="welcome-last-login">—</span></div>
+                    <div class="info-row"><label>会员账号：</label><span id="welcome-email">—</span></div>
+                    <div class="info-row"><label>会员名：</label><span id="welcome-name">—</span></div>
+                    <div class="info-row"><label>注册时间：</label><span id="welcome-regtime">—</span></div>
+                </div>
+                <div style="background:#fffbe6;border-left:3px solid #B1945C;padding:14px 18px;font-size:14px;color:#888;">
+                    <b style="color:#B1945C;">📣 公告</b>&nbsp;&nbsp;感谢您的光临，SISSOFASHION 会定期推出新设计，敬请期待！
+                </div>
+            </div>
+            
+            <!-- 用户信息 -->
+            <div class="member-section" id="sec-profile">
+                <h2>个人资料</h2>
+                <div class="member-form">
+                    <div class="form-row">
+                        <label>电子邮件地址</label>
+                        <input type="email" id="pf-email" disabled style="background:#f9f9f9;">
+                    </div>
+                    <div class="form-row">
+                        <label>会员名</label>
+                        <input type="text" id="pf-username">
+                    </div>
+                    <div class="form-row">
+                        <label>联系电话码</label>
+                        <input type="tel" id="pf-mobile" placeholder="选填">
+                    </div>
+                    <div style="margin-top:30px;">
+                        <h2 style="border-color:#ddd;font-size:14px;margin-bottom:14px;">修改密码</h2>
+                    </div>
+                    <div class="form-row">
+                        <label>原密码</label>
+                        <input type="password" id="pf-oldpwd" placeholder="留空则不修改密码">
+                    </div>
+                    <div class="form-row">
+                        <label>新密码</label>
+                        <input type="password" id="pf-newpwd" placeholder="至少6位">
+                    </div>
+                    <div class="form-row">
+                        <label>确认新密码</label>
+                        <input type="password" id="pf-cfmpwd">
+                    </div>
+                    <div class="form-row" style="margin-left:110px;">
+                        <button class="btn" onclick="saveUserInfo()">确认修改</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 我的订单 -->
+            <div class="member-section" id="sec-orders">
+                <h2>我的订单</h2>
+                <table class="member-table">
+                    <thead>
+                        <tr>
+                            <th style="width:120px;">订单号</th>
+                            <th>产品</th>
+                            <th style="width:110px;">下单时间</th>
+                            <th style="width:100px;">订单金额</th>
+                            <th style="width:80px;">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <tr class="empty-row"><td colspan="5">总计 0 个记录</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 收货地址 -->
+            <div class="member-section" id="sec-address">
+                <h2>收货地址</h2>
+                <div class="address-form">
+                    <div style="display:flex;gap:16px;">
+                        <div style="flex:1;">
+                            <label>收货人姓名 *</label>
+                            <input type="text" id="ad-name">
+                        </div>
+                        <div style="flex:1;">
+                            <label>联系电话码 *</label>
+                            <input type="tel" id="ad-mobile">
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:16px;">
+                        <div style="flex:1;">
+                            <label>邮箱地址 *</label>
+                            <input type="email" id="ad-email">
+                        </div>
+                        <div style="flex:1;">
+                            <label>电话</label>
+                            <input type="tel" id="ad-phone">
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:16px;">
+                        <div style="flex:1;">
+                            <label>国家</label>
+                            <input type="text" id="ad-country" value="China">
+                        </div>
+                        <div style="flex:1;">
+                            <label>省 / 市</label>
+                            <input type="text" id="ad-province" placeholder="例：广东省 深圳市">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label>公司地址 *</label>
+                        <input type="text" id="ad-detail">
+                    </div>
+                    <div style="display:flex;gap:16px;">
+                        <div style="flex:1;">
+                            <label>邮政编码</label>
+                            <input type="text" id="ad-zip">
+                        </div>
+                        <div style="flex:1;">
+                            <label>标志建筑</label>
+                            <input type="text" id="ad-mark">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveAddress()">保存收货地址</button>
+                    <div style="margin-top:14px;font-size:13px;color:#999;">（演示版本，地址仅保存在本地browser）</div>
+                </div>
+            </div>
+            
+            <!-- 我的收藏 -->
+            <div class="member-section" id="sec-favorites">
+                <h2>我的收藏 <span id="fav-count" style="font-size:13px;color:#999;font-weight:normal;"></span></h2>
+                <div id="fav-list">
+                    <div id="fav-grid" class="fav-grid"></div>
+                </div>
+            </div>
+            
+            <!-- 我的购物车 -->
+            <div class="member-section" id="sec-cart">
+                <h2>我的购物车 <span id="cart-count" style="font-size:13px;color:#999;font-weight:normal;"></span></h2>
+                <div id="cart-wrap"></div>
+            </div>
+            
+            <!-- 我的留言 -->
+            <div class="member-section" id="sec-message">
+                <h2>我的留言</h2>
+                <div class="msg-form">
+                    <textarea id="msg-content" placeholder="请输入您的留言内容..."></textarea>
+                    <div style="margin-top:14px;">
+                        <button class="btn" onclick="submitMsg()" style="padding:9px 36px;">提交</button>
+                    </div>
+                </div>
+                <div id="msg-history" style="margin-top:30px;"></div>
+            </div>
+            
+            <!-- 我的评论 -->
+            <div class="member-section" id="sec-comment">
+                <h2>我的评论</h2>
+                <table class="member-table">
+                    <thead>
+                        <tr>
+                            <th>评论内容</th>
+                            <th style="width:110px;">时间</th>
+                            <th style="width:80px;">商品</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr class="empty-row"><td colspan="3">暂无评论</td></tr></tbody>
+                </table>
+            </div>
+            
+            <!-- 我的积分 -->
+            <div class="member-section" id="sec-points">
+                <h2>我的积分</h2>
+                <div class="points-box">
+                    <div class="num" id="pt-num">0</div>
+                    <div class="label">当前可用积分</div>
+                </div>
+                <div class="points-tips">
+                    💡 您可在购物时使用积分抵扣部分金额。<br>
+                    💡 每消费 1 元可获得 1 积分（演示版本）。<br>
+                    💡 积分不设有效期，可累计使用。
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<!-- 未登录提示 -->
+<div class="guard" id="guard-box" style="display:none;">
+    <div class="icon">🔒</div>
+    <p>请先登录后查看您的会员中心</p>
+    <button class="btn" onclick="_authOpen('login')">登录 / 注册</button>
+</div>
+
+<script>
+// ========== 会员中心逻辑 ==========
+var CUR_USER = null;
+
+function loadUser() {
+    var raw = localStorage.getItem('_auth_user');
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch(e) { return null; }
+}
+
+function memberMsg(text) {
+    var m = document.createElement('div');
+    m.className = 'member-msg';
+    m.textContent = text;
+    document.body.appendChild(m);
+    requestAnimationFrame(function() { m.classList.add('show'); });
+    setTimeout(function() { m.classList.remove('show'); }, 1800);
+    setTimeout(function() { m.remove(); }, 2200);
+}
+
+function showSection(name) {
+    document.querySelectorAll('.member-section').forEach(function(s) { s.classList.remove('active'); });
+    document.getElementById('sec-' + name).classList.add('active');
+    document.querySelectorAll('.member-sidebar li').forEach(function(li) {
+        li.classList.toggle('active', li.dataset.sec === name);
+    });
+    // 切 tab 时刷新动态数据
+    if (name === 'orders') renderOrders();
+    if (name === 'favorites') renderFavorites();
+    if (name === 'cart') renderCartInMember();
+    if (name === 'address') loadAddress();
+}
+
+function initWelcome(u) {
+    document.getElementById('greeting-name').textContent = u.username || u.email;
+    document.getElementById('welcome-email').textContent = u.email;
+    document.getElementById('welcome-name').textContent = u.username || '—';
+    document.getElementById('welcome-regtime').textContent = u.regTime ? u.regTime.replace('T', ' ').substring(0, 19) : '—';
+    document.getElementById('welcome-last-login').textContent = u.lastLogin ? u.lastLogin : '首次登录';
+    // 更新 lastLogin
+    u.lastLogin = new Date().toISOString().replace('T', ' ').substring(0, 19);
+    localStorage.setItem('_auth_user', JSON.stringify(u));
+}
+
+function initUserInfo(u) {
+    document.getElementById('pf-email').value = u.email || '';
+    document.getElementById('pf-username').value = u.username || '';
+    document.getElementById('pf-mobile').value = u.mobile || '';
+}
+
+function saveUserInfo() {
+    var u = loadUser();
+    if (!u) return;
+    var username = document.getElementById('pf-username').value.trim();
+    var mobile = document.getElementById('pf-mobile').value.trim();
+    var oldpwd = document.getElementById('pf-oldpwd').value;
+    var newpwd = document.getElementById('pf-newpwd').value;
+    var cfmpwd = document.getElementById('pf-cfmpwd').value;
+    var email = u.email;
+    
+    // ===== 第一步：保存资料（会员名/电话，不需要密码验证）=====
+    if (username) u.username = username;
+    if (mobile) u.mobile = mobile;
+    var users = JSON.parse(localStorage.getItem('_auth_users') || '[]');
+    for (var i = 0; i < users.length; i++) {
+        if (users[i].email === email) { users[i] = u; break; }
+    }
+    localStorage.setItem('_auth_users', JSON.stringify(users));
+    localStorage.setItem('_auth_user', JSON.stringify(u));
+    
+    // 同步会员名到后端
+    var basePayload = { email: email, user_name: username || u.username };
+    fetch('/api/members').then(function(r){return r.json()}).then(function(d){
+        var match = (d.data || []).find(function(m){ return m.email === email; });
+        if (match) {
+            basePayload.user_id = match.user_id || match.id;
+            fetch('/api/members/update', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(basePayload)
+            }).catch(function(){});
+        }
+    }).catch(function(){});
+    
+    // ===== 第二步：如果要改密码 → 发明文到后端验证 =====
+    if (!oldpwd && !newpwd) { memberMsg('资料已保存'); return; }
+    if (!oldpwd) { memberMsg('请输入原密码'); return; }
+    if (newpwd.length < 6) { memberMsg('新密码至少6位'); return; }
+    if (newpwd !== cfmpwd) { memberMsg('两次密码不一致'); return; }
+    
+    // 关键：前端发明文密码，后端 Python 自己算 MD5 比对
+    var verifyBody = JSON.stringify({ email: email, password: oldpwd });
+    fetch('/api/members/verify', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: verifyBody
+    }).then(function(r){ return r.json(); }).then(function(vr){
+        if (vr.code !== 0) {
+            memberMsg('原密码错误'); return;
+        }
+        // 原密码通过！发新密码到后端（前端先 MD5 后再发，后端二次 MD5 也不怕）
+        var newMd5 = typeof _md5 === 'function' ? _md5(newpwd) : newpwd;
+        var updateBody = JSON.stringify({
+            email: email,
+            user_id: vr.user_id,
+            password: newMd5
+        });
+        fetch('/api/members/update', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: updateBody
+        }).then(function(){
+            u.password = newpwd;
+            localStorage.setItem('_auth_user', JSON.stringify(u));
+            for (var i = 0; i < users.length; i++) {
+                if (users[i].email === email) { users[i] = u; break; }
+            }
+            localStorage.setItem('_auth_users', JSON.stringify(users));
+            document.getElementById('pf-oldpwd').value = '';
+            document.getElementById('pf-newpwd').value = '';
+            document.getElementById('pf-cfmpwd').value = '';
+            memberMsg('密码已修改');
+        }).catch(function(){ memberMsg('保存失败'); });
+    }).catch(function(){
+        // 如果后端 verify 接口不可用（纯本地用户）→ 兜底用 localStorage 比对
+        if (u.password !== oldpwd && u.password !== (typeof _md5 === 'function' ? _md5(oldpwd) : oldpwd)) {
+            memberMsg('原密码错误'); return;
+        }
+        u.password = newpwd;
+        localStorage.setItem('_auth_user', JSON.stringify(u));
+        memberMsg('密码已修改');
+    });
+}
+
+function loadAddress() {
+    var u = loadUser();
+    var addr = JSON.parse(localStorage.getItem('_addr_' + u.email) || 'null');
+    if (!addr) return;
+    document.getElementById('ad-name').value = addr.name || '';
+    document.getElementById('ad-mobile').value = addr.mobile || '';
+    document.getElementById('ad-email').value = addr.email || u.email || '';
+    document.getElementById('ad-phone').value = addr.phone || '';
+    document.getElementById('ad-country').value = addr.country || 'China';
+    document.getElementById('ad-province').value = addr.province || '';
+    document.getElementById('ad-detail').value = addr.detail || '';
+    document.getElementById('ad-zip').value = addr.zip || '';
+    document.getElementById('ad-mark').value = addr.mark || '';
+}
+
+function saveAddress() {
+    var u = loadUser();
+    var addr = {
+        name: document.getElementById('ad-name').value.trim(),
+        mobile: document.getElementById('ad-mobile').value.trim(),
+        email: document.getElementById('ad-email').value.trim() || u.email,
+        phone: document.getElementById('ad-phone').value.trim(),
+        country: document.getElementById('ad-country').value.trim() || 'China',
+        province: document.getElementById('ad-province').value.trim(),
+        detail: document.getElementById('ad-detail').value.trim(),
+        zip: document.getElementById('ad-zip').value.trim(),
+        mark: document.getElementById('ad-mark').value.trim(),
+        time: new Date().toISOString()
+    };
+    if (!addr.name || !addr.mobile || !addr.detail) {
+        memberMsg('请填写必填项'); return;
+    }
+    localStorage.setItem('_addr_' + u.email, JSON.stringify(addr));
+    memberMsg('地址已保存');
+}
+
+// ========== 商品信息自动补全（从 product 文件的 SISSO_DATA 提取） ==========
+var _sissoCache = {};  // 内存缓存，避免重复 fetch
+
+// 从 product-{id}.html fetch 并解析 SISSO_DATA
+function _fetchProductSissoData(goodsId) {
+    var id = String(goodsId);
+    if (_sissoCache[id]) return Promise.resolve(_sissoCache[id]);
+    
+    return fetch('product-' + id + '.html', { cache: 'no-store' })
+        .then(function(r) { return r.text(); })
+        .then(function(html) {
+            var m = html.match(/<!--\s*SISSO_DATA:\s*(\{.+?\})\s*-->/);
+            if (!m) return null;
+            var data = JSON.parse(m[1]);
+            // 清洗图片路径（去掉 ../../ 前缀）
+            if (data.image) data.image = data.image.replace(/^(\.\.\/)+/, '');
+            _sissoCache[id] = data;
+            return data;
+        })
+        .catch(function() { return null; });
+}
+
+// 判断字段是否"坏"的（需要修复）
+function _isBadProductData(name, price, img) {
+    if (!name || name === '商品' || name.indexOf('#') >= 0) return true;
+    if (!price || Number(price) === 0) return true;
+    if (!img || img.indexOf('no_picture') >= 0 || img.length < 10) return true;
+    return false;
+}
+
+// 统一把 SISSO_DATA 的字段映射到收藏/购物车 item 上
+function _applySissoToItem(item, sissoData) {
+    if (!sissoData) return item;
+    // —— 商品名 ——
+    if (!item.Name && sissoData.title) item.Name = sissoData.title.trim();
+    if (!item.name && sissoData.title) item.name = sissoData.title.trim();
+    // —— 价格（注意可能是字符串）——
+    if (!item.Price || Number(item.Price) === 0) {
+        var p = Number(sissoData.price) || 0;
+        if (p > 0) item.Price = p;
+    }
+    if (!item.price || Number(item.price) === 0) {
+        var p2 = Number(sissoData.price) || 0;
+        if (p2 > 0) item.price = p2;
+    }
+    // —— 主图（image 或 album[0].file）——
+    var goodImg = sissoData.image || '';
+    if (!goodImg && sissoData.album && sissoData.album.length > 0) {
+        goodImg = (sissoData.album[0].file || '').replace(/^(\.\.\/)+/, '');
+    }
+    if (goodImg) {
+        if (!item.Img || item.Img.indexOf('no_picture') >= 0 || item.Img.length < 10) item.Img = goodImg;
+        if (!item.img || item.img.indexOf('no_picture') >= 0 || item.img.length < 10) item.img = goodImg;
+    }
+    // —— file 路径 ——
+    if (!item.File && sissoData.pid) item.File = 'product-' + sissoData.pid + '.html';
+    if (!item.file && sissoData.pid) item.file = 'product-' + sissoData.pid + '.html';
+    // —— goodsId ——
+    if (!item.goodsId && sissoData.pid) item.goodsId = sissoData.pid;
+    return item;
+}
+
+// ========== 渲染收藏 ==========
+function renderFavorites() {
+    var u = loadUser();
+    var favs = JSON.parse(localStorage.getItem('_fav_' + u.email) || '[]');
+    var grid = document.getElementById('fav-grid');
+    var countSpan = document.getElementById('fav-count');
+    if (countSpan) countSpan.textContent = '(共 ' + favs.length + ' 件)';
+    
+    if (favs.length === 0) {
+        grid.innerHTML = '<div class="fav-card-empty">' +
+            '<div class="emoji">💝</div>' +
+            '<div>还没有FavoritesAny</div>' +
+            '<div style="margin-top:14px;"><a href="index.html">去首页逛逛 →</a></div>' +
+            '</div>';
+        return;
+    }
+    
+    // —— 检测哪些需要修复 ——
+    var needFixIds = {};
+    favs.forEach(function(f) {
+        var gid = f.goodsId || f.Id || '';
+        if (!gid) return;
+        if (_isBadProductData(f.Name, f.Price, f.Img)) {
+            needFixIds[String(gid)] = true;
+        }
+    });
+    
+    // 先用现有数据同步渲染
+    grid.innerHTML = favs.map(function(f, i) {
+        var img = f.Img || 'themes/sisso/images/no_picture.gif';
+        var name = f.Name || '商品';
+        var price = f.Price || '0.00';
+        var file = f.File || ('product-' + (f.goodsId || f.Id || '') + '.html');
+        var gid = f.goodsId || f.Id || '';
+        return '<div class="fav-card" data-gid="' + gid + '">' +
+            '<div class="fav-img"><a href="' + file + '"><img src="' + img + '" alt="' + name + '" onerror="this.src=\'themes/sisso/images/no_picture.gif\'"></a></div>' +
+            '<div class="fav-body">' +
+            '<div class="fav-name"><a href="' + file + '">' + name + '</a></div>' +
+            '<div class="fav-price">¥' + price + '</div>' +
+            '<div class="fav-actions">' +
+            '<button class="btn-cart" onclick="_favAddCart(' + gid + ')">加入购物车</button>' +
+            '<button class="btn-remove" onclick="removeFav(' + i + ')">移除</button>' +
+            '</div>' +
+            '</div></div>';
+    }).join('');
+    
+    // —— 异步修复坏数据 ——
+    if (Object.keys(needFixIds).length > 0) {
+        var pids = Object.keys(needFixIds);
+        Promise.all(pids.map(_fetchProductSissoData)).then(function(results) {
+            var changed = false;
+            results.forEach(function(data, idx) {
+                if (!data) return;
+                var gid = pids[idx];
+                favs.forEach(function(f) {
+                    if (String(f.goodsId || f.Id) === gid) {
+                        _applySissoToItem(f, data);
+                        changed = true;
+                    }
+                });
+            });
+            if (changed) {
+                localStorage.setItem('_fav_' + u.email, JSON.stringify(favs));
+                renderFavorites();  // 用修复后的数据重新渲染
+            }
+        });
+    }
+}
+
+// 收藏页"加入购物车"——统一格式，cart.html 直接可读
+window._favAddCart = function(goodsId) {
+    if (typeof goodsId === 'undefined' || goodsId === null) {
+        memberMsg('商品信息缺失');
+        return;
+    }
+    
+    var u = loadUser();
+    
+    // 用 PRODUCT_DB 或从收藏里重新查
+    var p = null;
+    if (typeof PRODUCT_DB !== 'undefined' && PRODUCT_DB[String(goodsId)]) {
+        p = PRODUCT_DB[String(goodsId)];
+    } else {
+        // 从当前收藏列表找
+        var favs = JSON.parse(localStorage.getItem('_fav_' + u.email) || '[]');
+        p = favs.find(function(x) { return String(x.goodsId) === String(goodsId); });
+    }
+    
+    if (!p) {
+        memberMsg('商品信息缺失');
+        return;
+    }
+    
+    // 统一格式：和 cart.html / common.js 输出一致
+    var cartKey = '_cart_' + u.email;
+    var cart = JSON.parse(localStorage.getItem(cartKey) || '[]');
+    var key = String(goodsId) + '_默认规格';
+    var existing = cart.find(function(c) { return c.key === key; });
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        cart.push({
+            key: key,
+            goodsId: goodsId,
+            specId: 0,
+            specName: '默认规格',
+            name: p.Name || p.name || '',
+            img: p.Img || p.img || '',
+            price: parseFloat(p.Price || p.price || 0),
+            file: p.File || ('product-' + goodsId + '.html'),
+            qty: 1,
+            checked: true
+        });
+    }
+    localStorage.setItem(cartKey, JSON.stringify(cart));
+    
+    memberMsg('已加入购物车 ✓ （<a href="cart.html" style="color:#B1945C;text-decoration:underline;">去购物车结算</a>）');
+};
+
+function removeFav(i) {
+    var u = loadUser();
+    var favs = JSON.parse(localStorage.getItem('_fav_' + u.email) || '[]');
+    favs.splice(i, 1);
+    localStorage.setItem('_fav_' + u.email, JSON.stringify(favs));
+    renderFavorites();
+    memberMsg('已移除收藏');
+}
+
+// ========== 会员中心-我的购物车 ==========
+// ========== 会员中心-我的订单 ==========
+function renderOrders() {
+    var u = loadUser();
+    var tbody = document.getElementById('orders-tbody');
+    if (!tbody) return;
+    
+    fetch('/api/orders', { cache: 'no-store' })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            var allOrders = d.data || d || [];
+            // 按当前会员过滤：email 匹配 或 user_id 匹配
+            var myOrders = allOrders.filter(function(o) {
+                if (u.email && o.email && String(o.email).toLowerCase() === String(u.email).toLowerCase()) return true;
+                if (u.user_id && o.user_id && String(o.user_id) === String(u.user_id)) return true;
+                return false;
+            });
+            // 按时间倒序
+            myOrders.sort(function(a, b) {
+                return (b.order_time || '').localeCompare(a.order_time || '');
+            });
+            
+            if (myOrders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#bbb;padding:30px;">' +
+                    '您还没有下过单，<a href="index.html" style="color:#B1945C;">去逛逛 →</a></td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = myOrders.map(function(o) {
+                // 产品摘要：取前 2 个商品名，超过则 +N
+                var items = o.items || [];
+                var itemDesc = items.slice(0, 2).map(function(it) { return it.goods_name || it.name || ''; }).join('、');
+                if (items.length > 2) itemDesc += ' 等';
+                if (!itemDesc) itemDesc = '共 ' + (o.items_count || items.length || 0) + ' 件';
+                
+                var statusText = o.confirm_status || o.status || '';
+                var timeShort = (o.order_time || '').substring(0, 16).replace('T', ' ');
+                
+                return '<tr>' +
+                    '<td><a href="javascript:void(0)" style="color:#B1945C;font-weight:bold;">' + (o.order_no || o.id) + '</a></td>' +
+                    '<td style="max-width:260px;color:#666;">' + itemDesc + '</td>' +
+                    '<td style="text-align:center;color:#999;font-size:13px;">' + timeShort + '</td>' +
+                    '<td style="text-align:center;color:#B1945C;font-weight:bold;">¥' + (o.total_amount || o.amount || 0).toFixed(2) + '</td>' +
+                    '<td style="text-align:center;">' +
+                    '<span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;background:#f5f5f5;color:#666;">' + statusText + '</span>' +
+                    '</td>' +
+                    '</tr>';
+            }).join('');
+        })
+        .catch(function(err) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#c33;padding:30px;">加载失败：' + err.message + '</td></tr>';
+        });
+}
+
+function _getMemberCart() {
+    var u = loadUser();
+    var key = '_cart_' + (u.email || 'guest');
+    // 兼容旧数据迁移
+    if (!localStorage.getItem(key) && localStorage.getItem('_cart')) {
+        localStorage.setItem(key, localStorage.getItem('_cart'));
+    }
+    var cart = JSON.parse(localStorage.getItem(key) || '[]');
+    // 确保每项都有 checked
+    cart.forEach(function(c){ if (typeof c.checked !== 'boolean') c.checked = true; });
+    // 兼容旧格式：image→img, color→specName
+    cart.forEach(function(c){
+        if (!c.img && c.image) c.img = c.image;
+        if (!c.specName && c.color) c.specName = c.color || '默认规格';
+        if (!c.key && c.goodsId) c.key = String(c.goodsId) + '_' + (c.specName || '默认规格');
+        if (!c.file && c.goodsId) c.file = 'product-' + c.goodsId + '.html';
+    });
+    return cart;
+}
+function _saveMemberCart(cart) {
+    var u = loadUser();
+    localStorage.setItem('_cart_' + (u.email || 'guest'), JSON.stringify(cart));
+}
+
+window._mcRemoveItem = function(key) {
+    var cart = _getMemberCart().filter(function(c){ return c.key !== key; });
+    _saveMemberCart(cart);
+    renderCartInMember();
+    memberMsg('已移除');
+};
+window._mcChangeQty = function(key, delta) {
+    var cart = _getMemberCart();
+    var item = cart.find(function(c){ return c.key === key; });
+    if (item) {
+        item.qty = Math.max(1, (item.qty || 1) + delta);
+        _saveMemberCart(cart);
+        renderCartInMember();
+    }
+};
+
+function renderCartInMember() {
+    var cart = _getMemberCart();
+    var box = document.getElementById('cart-wrap');
+    var countSpan = document.getElementById('cart-count');
+    
+    // 计算总数量
+    var totalQty = cart.reduce(function(s, c){ return s + (c.qty || 1); }, 0);
+    if (countSpan) countSpan.textContent = totalQty > 0 ? '(共 ' + totalQty + ' 件)' : '';
+    
+    if (cart.length === 0) {
+        box.innerHTML = '<div class="fav-card-empty" style="padding:60px 20px;text-align:center;">' +
+            '<div class="emoji" style="font-size:48px;">🛒</div>' +
+            '<div style="margin-top:16px;color:#999;">购物车还是空的~</div>' +
+            '<div style="margin-top:14px;"><a href="index.html">去逛逛 →</a></div>' +
+            '</div>';
+        return;
+    }
+    
+    // —— 检测哪些需要修复 ——
+    var needFixIds = {};
+    cart.forEach(function(c) {
+        if (_isBadProductData(c.name, c.price, c.img)) {
+            needFixIds[String(c.goodsId)] = true;
+        }
+    });
+    
+    // 先用现有数据同步渲染（可能有占位）
+    _renderCartTable(cart, box);
+    
+    // —— 异步修复坏数据 ——
+    if (Object.keys(needFixIds).length > 0) {
+        var pids = Object.keys(needFixIds);
+        Promise.all(pids.map(_fetchProductSissoData)).then(function(results) {
+            var changed = false;
+            results.forEach(function(data, idx) {
+                if (!data) return;
+                var gid = pids[idx];
+                cart.forEach(function(c) {
+                    if (String(c.goodsId) === gid) {
+                        _applySissoToItem(c, data);
+                        changed = true;
+                    }
+                });
+            });
+            if (changed) {
+                _saveMemberCart(cart);
+                _renderCartTable(cart, box);
+            }
+        });
+    }
+}
+
+// 购物车表格渲染（从 renderCartInMember 抽出，方便异步修复后复用）
+function _renderCartTable(cart, box) {
+    // 小计
+    var totalQty = cart.reduce(function(s, c){ return s + (c.qty || 1); }, 0);
+    var totalPrice = cart.reduce(function(s, c){ return s + (Number(c.price) || 0) * (c.qty || 1); }, 0);
+    
+    var html = '<table class="member-table" style="margin-bottom:24px;">' +
+        '<thead><tr>' +
+        '<th>商品</th><th style="width:90px;">规格</th><th style="width:90px;">单价</th>' +
+        '<th style="width:120px;">数量</th><th style="width:100px;">小计</th><th style="width:80px;">操作</th>' +
+        '</tr></thead><tbody>';
+    
+    cart.forEach(function(item) {
+        var img = item.img || item.image || 'themes/sisso/images/no_picture.gif';
+        var name = item.name || ('商品 #' + (item.goodsId || ''));
+        var price = Number(item.price) || 0;
+        var qty = item.qty || 1;
+        var subtotal = (price * qty).toFixed(2);
+        var file = item.file || ('product-' + (item.goodsId || '') + '.html');
+        var spec = item.specName || item.color || '默认规格';
+        
+        html += '<tr>' +
+            '<td><div style="display:flex;align-items:center;gap:12px;">' +
+            '<a href="' + file + '"><img src="' + img + '" onerror="this.src=\'themes/sisso/images/no_picture.gif\'" style="width:60px;height:60px;object-fit:cover;border-radius:3px;"></a>' +
+            '<div><a href="' + file + '" style="color:#333;text-decoration:none;">' + name + '</a></div>' +
+            '</div></td>' +
+            '<td>' + spec + '</td>' +
+            '<td style="text-align:center;">¥' + price.toFixed(2) + '</td>' +
+            '<td style="text-align:center;">' +
+            '<button onclick="_mcChangeQty(\'' + item.key + '\', -1)" style="border:1px solid #ddd;background:#fff;padding:2px 8px;cursor:pointer;">−</button> ' +
+            '<span style="min-width:30px;display:inline-block;">' + qty + '</span> ' +
+            '<button onclick="_mcChangeQty(\'' + item.key + '\', 1)" style="border:1px solid #ddd;background:#fff;padding:2px 8px;cursor:pointer;">+</button>' +
+            '</td>' +
+            '<td style="text-align:center;color:#B1945C;font-weight:bold;">¥' + subtotal + '</td>' +
+            '<td style="text-align:center;"><a href="javascript:_mcRemoveItem(\'' + item.key + '\')" style="color:#c33;">删除</a></td>' +
+            '</tr>';
+    });
+    
+    html += '</tbody></table>';
+    
+    // 底部汇总 + 去结算
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid #eee;">' +
+        '<div style="color:#666;">商品总数：<b style="color:#B1945C;">' + totalQty + '</b> 件</div>' +
+        '<div style="display:flex;align-items:center;gap:20px;">' +
+        '<span style="font-size:14px;color:#666;">合计：<b style="font-size:22px;color:#B1945C;">¥' + totalPrice.toFixed(2) + '</b></span>' +
+        '<a href="cart.html" style="background:#B1945C;color:#fff;padding:9px 32px;border-radius:3px;text-decoration:none;display:inline-block;">去购物车结算 →</a>' +
+        '</div></div>';
+    
+    box.innerHTML = html;
+}
+
+function renderPoints() {
+    var u = loadUser();
+    var pts = parseInt(localStorage.getItem('_pts_' + u.email) || '100');
+    document.getElementById('pt-num').textContent = pts;
+}
+
+function submitMsg() {
+    var content = document.getElementById('msg-content').value.trim();
+    if (!content) { memberMsg('请输入留言内容'); return; }
+    var u = loadUser();
+    var list = JSON.parse(localStorage.getItem('_msg_' + u.email) || '[]');
+    list.unshift({ content: content, time: new Date().toISOString() });
+    localStorage.setItem('_msg_' + u.email, JSON.stringify(list));
+    document.getElementById('msg-content').value = '';
+    renderMsgs();
+    memberMsg('留言已提交');
+}
+
+function renderMsgs() {
+    var u = loadUser();
+    var list = JSON.parse(localStorage.getItem('_msg_' + u.email) || '[]');
+    var box = document.getElementById('msg-history');
+    if (list.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#bbb;padding:30px 0;">还没有留言</div>';
+        return;
+    }
+    box.innerHTML = '<h3 style="font-size:14px;color:#666;margin-bottom:14px;">我的留言记录</h3>' +
+        list.map(function(m) {
+            return '<div style="border:1px solid #f0f0f0;border-radius:3px;padding:14px 16px;margin-bottom:10px;">' +
+                '<div style="color:#bbb;font-size:12px;margin-bottom:6px;">' + m.time.replace('T',' ').substring(0,19) + '</div>' +
+                '<div style="color:#444;font-size:14px;line-height:1.6;">' + m.content + '</div>' +
+                '</div>';
+        }).join('');
+}
+
+function memberLogout() {
+    if (!confirm('确定要退出登录吗？')) return;
+    localStorage.removeItem('_auth_user');
+    location.href = 'index.html';
+}
+
+function initMemberCenter() {
+    CUR_USER = loadUser();
+    if (!CUR_USER) {
+        // 未登录 → 显示守卫界面
+        document.getElementById('guard-root').innerHTML = '<div style="padding:100px 20px;text-align:center;color:#999;">加载中...</div>';
+        // 弹登录框
+        setTimeout(function() {
+            document.getElementById('member-header').style.display = 'none';
+            document.getElementById('guard-box').style.display = 'block';
+        }, 50);
+        _authOpen('login');
+        return;
+    }
+    
+    // ★ 强制后端校验：后台删了这个用户就踢下线
+    fetch('/api/members').then(function(r){return r.json()}).then(function(d){
+        var exists = (d.data || []).some(function(m){ return m.email === CUR_USER.email; });
+        if (!exists) {
+            // 后端找不到该用户 → 后台已删 → 强制登出
+            localStorage.removeItem('_auth_user');
+            CUR_USER = null;
+            document.getElementById('guard-root').innerHTML = '<div style="padding:80px 20px;text-align:center;color:#c33;">您的账号已被管理员删除<br><br><a href="index.html" style="color:#666;">返回首页</a></div>';
+            document.getElementById('member-header').style.display = 'none';
+            document.getElementById('guard-box').style.display = 'none';
+        }
+    }).catch(function(){});
+    
+    // 已登录 → 显示会员中心
+    document.getElementById('member-header').style.display = 'block';
+    document.getElementById('member-wrap').style.display = 'block';
+    document.getElementById('guard-box').style.display = 'none';
+    
+    // URL 参数 ?tab=fav → 自动切到"我的收藏"
+    // URL 参数 ?tab=cart → 自动切到"我的购物车"
+    var params = new URLSearchParams(window.location.search);
+    var tab = params.get('tab');
+    if (tab === 'fav' || tab === 'favorites') {
+        setTimeout(function() { showSection('favorites'); }, 50);
+    } else if (tab === 'cart') {
+        setTimeout(function() { showSection('cart'); }, 50);
+    } else if (tab === 'addr' || tab === 'address') {
+        setTimeout(function() { showSection('address'); }, 50);
+    } else if (tab === 'msg' || tab === 'message') {
+        setTimeout(function() { showSection('messages'); }, 50);
+    }
+    
+    // 侧边栏点击事件
+    document.querySelectorAll('.member-sidebar li').forEach(function(li) {
+        li.addEventListener('click', function() {
+            showSection(li.dataset.sec);
+        });
+    });
+    
+    // 初始化各区块
+    initWelcome(CUR_USER);
+    initUserInfo(CUR_USER);
+    loadAddress();
+    renderFavorites();
+    renderCartInMember();
+    renderOrders();
+    renderPoints();
+    renderMsgs();
+}
+
+document.addEventListener('DOMContentLoaded', initMemberCenter);
+// 兼容：localStorage 变化时刷新（登录弹窗登录成功后）
+window.addEventListener('storage', initMemberCenter);
+</script>
+
+<script type="text/javascript" src="js/auth-modal.js"></script>
+<script type="text/javascript" src="js/search-enhanced.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>管理中心 - 商品批量上传</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font: 12px "Microsoft Yahei", Arial, sans-serif;
+  color: #333;
+  background: #f5f6f8;
+  padding: 15px;
+}
+
+/* ===== 页面标题条 ===== */
+.page-header {
+  background: #fff;
+  padding: 12px 18px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.page-header h2 {
+  font-size: 16px;
+  color: #2c3e50;
+  font-weight: bold;
+}
+
+/* ===== 下载区 ===== */
+.download-section {
+  background: #fff;
+  padding: 18px 22px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.download-section h3 {
+  font-size: 13px;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+.download-btns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 3px;
+  border: 1px solid #41A5E1;
+  background: #fff;
+  color: #41A5E1;
+  cursor: pointer;
+  font-size: 12px;
+  text-decoration: none;
+  transition: all .15s;
+}
+.btn-download:hover {
+  background: #41A5E1;
+  color: #fff;
+}
+.btn-download .icon {
+  font-size: 14px;
+}
+
+/* ===== 上传区 ===== */
+.upload-section {
+  background: #fff;
+  padding: 18px 22px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.upload-section h3 {
+  font-size: 13px;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+.upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.form-row label {
+  width: 120px;
+  text-align: right;
+  color: #555;
+  font-size: 12px;
+}
+.form-row input[type=file] {
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+}
+.form-row select {
+  padding: 5px 10px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  font-size: 12px;
+  min-width: 120px;
+}
+.btn-submit {
+  display: inline-block;
+  padding: 8px 22px;
+  border-radius: 3px;
+  border: 1px solid #e74c3c;
+  background: #e74c3c;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  margin-left: 130px;
+}
+.btn-submit:hover { background: #c0392b; border-color: #c0392b; }
+
+/* ===== 提示 ===== */
+.tips-section {
+  background: #fff;
+  padding: 18px 22px;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.tips-section h3 {
+  font-size: 13px;
+  color: #2c3e50;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+.tips-list {
+  list-style: none;
+  padding: 0;
+}
+.tips-list li {
+  padding: 4px 0 4px 16px;
+  position: relative;
+  font-size: 12px;
+  color: #666;
+}
+.tips-list li::before {
+  content: "•";
+  position: absolute;
+  left: 4px;
+  color: #41A5E1;
+}
+
+/* ===== 消息 ===== */
+.msg {
+  padding: 10px 15px;
+  border-radius: 3px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  display: none;
+}
+.msg-success {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+.msg-error {
+  background: #f8d7da;
+  border: 1px solid #f5c6cb;
+  color: #721c24;
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h2>商品批量上传</h2>
+</div>
+
+<!-- ===== 下载区 ===== -->
+<div class="download-section">
+  <h3>下载批量 CSV 文件</h3>
+  <div class="download-btns">
+    <a class="btn-download" href="/download-csv/en" target="_blank">
+      <span class="icon">⬇</span> 下载批量CSV文件（美国英语）
+    </a>
+    <a class="btn-download" href="/download-csv/zh" target="_blank">
+      <span class="icon">⬇</span> 下载批量CSV文件（简体中文）
+    </a>
+  </div>
+</div>
+
+<!-- ===== 上传区 ===== -->
+<div class="upload-section">
+  <h3>批量上传商品</h3>
+  <div id="upload-msg" class="msg"></div>
+  <form id="upload-form" class="upload-form" enctype="multipart/form-data">
+    <div class="form-row">
+      <label>选择CSV文件：</label>
+      <input type="file" name="csvfile" accept=".csv" required>
+    </div>
+    <div class="form-row">
+      <label>所属分类：</label>
+      <select name="category" id="category-select" required>
+        <option value="">-- 请选择分类 --</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>文件编码：</label>
+      <select name="charset">
+        <option value="UTF-8">UTF-8</option>
+        <option value="GB2312">GB2312</option>
+        <option value="GBK">GBK</option>
+        <option value="BIG5">BIG5</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>语言版本：</label>
+      <select name="lang">
+        <option value="zh">简体中文</option>
+        <option value="en">美国英语</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>覆盖方式：</label>
+      <select name="mode">
+        <option value="skip">商品编号已存在则跳过</option>
+        <option value="update">商品编号已存在则覆盖更新</option>
+      </select>
+    </div>
+    <div class="form-row" style="color:#888;font-size:11px;margin-left:130px;margin-top:-6px;">
+      * 即 CSV 中商品编号（NO.）与已有商品重复时的处理方式
+    </div>
+    <div class="form-row">
+      <button type="submit" class="btn-submit">开始导入</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===== 提示 ===== -->
+<div class="tips-section">
+  <h3>使用说明</h3>
+  <ul class="tips-list">
+    <li>根据使用习惯，下载相应语言的csv文件，例如中国内地用户下载简体中文语言的文件，港台用户下载繁体语言的文件；</li>
+    <li>填写csv文件，可以使用excel或文本编辑器打开csv文件；</li>
+    <li>碰到"是否精品"之类，填写数字0或者1，0代表"否"，1代表"是"；</li>
+    <li>商品图片和商品缩略图请填写带路径的图片文件名，其中路径是相对于 [根目录]/images/ 的路径，例如图片路径为[根目录]/images/200610/abc.jpg，只要填写 200610/abc.jpg 即可；</li>
+    <li>如果是淘宝助理格式请确保cvs编码为在网站的编码，如编码不正确，可以用编辑软件转换编码；</li>
+    <li>将填写的商品图片和商品缩略图上传到相应目录，例如：[根目录]/images/200610/；</li>
+    <li>请首先上传商品图片和商品缩略图再上传csv文件，否则图片无法处理；</li>
+    <li>选择所上传商品的分类以及文件编码，上传csv文件。</li>
+  </ul>
+</div>
+
+<script>
+// ===== 动态加载分类下拉框 =====
+function loadCategories() {
+  var sel = document.getElementById('category-select');
+  if (!sel) return;
+  fetch('/api/categories')
+    .then(function(r) { return r.json(); })
+    .then(function(resp) {
+      if (!resp || !resp.data) return;
+      var list = resp.data;
+      
+      // 渲染：虚拟父分类 → optgroup，实体分类 → option（跟 product-edit.html 一致）
+      sel.innerHTML = '<option value="">-- 请选择分类 --</option>';
+      
+      list.forEach(function(group) {
+        if (group.name === 'SISSOFASHION') return;
+        if (group.virtual && group.children && group.children.length > 0) {
+          // 虚拟父 → optgroup
+          var og = document.createElement('optgroup');
+          og.label = group.name;
+          group.children.forEach(function(c) {
+            if (c.name === 'SISSOFASHION') return;
+            var opt = document.createElement('option');
+            opt.value = c.name;
+            opt.textContent = c.name;
+            og.appendChild(opt);
+          });
+          sel.appendChild(og);
+        } else if (group.virtual && (!group.children || group.children.length === 0)) {
+          // 空虚拟父 → 显示为 optgroup 带提示
+          var og2 = document.createElement('optgroup');
+          og2.label = group.name + '（暂无子分类）';
+          sel.appendChild(og2);
+        } else {
+          // 顶级实体 → 直接平铺
+          var opt = document.createElement('option');
+          opt.value = group.name;
+          opt.textContent = group.name;
+          sel.appendChild(opt);
+        }
+      });
+    })
+    .catch(function(err) {
+      console.warn('加载分类失败:', err);
+    });
+}
+loadCategories();
+
+// 处理 CSV 上传
+document.getElementById('upload-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var form = this;
+  var msgEl = document.getElementById('upload-msg');
+  var btn = form.querySelector('button[type=submit]');
+  
+  var formData = new FormData(form);
+  var fileInput = form.querySelector('input[type=file]');
+  
+  if (!fileInput.files || !fileInput.files[0]) {
+    msgEl.className = 'msg msg-error';
+    msgEl.textContent = '请选择要上传的 CSV 文件';
+    msgEl.style.display = 'block';
+    return;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = '正在导入...';
+  msgEl.style.display = 'none';
+  
+  fetch('/api/products/batch-upload', {
+    method: 'POST',
+    body: formData
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(resp) {
+    if (resp.code === 0) {
+      msgEl.className = 'msg msg-success';
+      msgEl.textContent = '导入成功！新增 ' + (resp.added||0) + ' 个，更新 ' + (resp.updated||0) + ' 个';
+    } else {
+      msgEl.className = 'msg msg-error';
+      msgEl.textContent = '导入失败：' + (resp.msg || '未知错误');
+    }
+    msgEl.style.display = 'block';
+  })
+  .catch(function(err) {
+    msgEl.className = 'msg msg-error';
+    msgEl.textContent = '请求失败：' + err.message;
+    msgEl.style.display = 'block';
+  })
+  .finally(function() {
+    btn.disabled = false;
+    btn.textContent = '开始导入';
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>添加会员 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-p:hover{background:#c0392b;color:#fff}
+.btn-w{background:#fff;border-color:#ddd;color:#444}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 24px;max-width:720px;margin:0 auto}
+/* ===== ECSHOP admin 表单样式 ===== */
+.ec-form{max-width:480px;margin:0 auto}
+.ec-row{display:flex;align-items:flex-start;margin-bottom:14px;gap:12px}
+.ec-row label.ec-lbl{width:110px;text-align:right;padding-top:6px;color:#555;font-size:12px;flex-shrink:0}
+.ec-row label.ec-lbl .req{color:#e74c3c;margin-left:2px}
+.ec-row .ec-fld{flex:1;min-width:0}
+.ec-row input[type=text],.ec-row input[type=password],.ec-row input[type=email],.ec-row input[type=number],.ec-row select{
+  border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;width:240px;background:#fff;color:#333
+}
+.ec-row input:focus,.ec-row select:focus{border-color:#41A5E1;outline:none;box-shadow:0 0 0 2px rgba(65,165,225,.15)}
+.ec-row .ec-hint{color:#999;font-size:11px;margin-top:2px}
+.ec-row .ec-radio{display:flex;gap:18px;padding-top:5px}
+.ec-row .ec-radio label{display:flex;align-items:center;gap:4px;cursor:pointer;color:#555;font-size:12px}
+.ec-row .ec-radio input{margin:0}
+.ec-row .ec-date{display:flex;gap:6px;align-items:center}
+.ec-row .ec-date select{width:auto;min-width:70px}
+.ec-row .ec-check{display:flex;align-items:center;gap:6px;padding-top:5px;cursor:pointer;color:#555;font-size:12px}
+.ec-row .ec-check input{margin:0}
+.ec-ft{display:flex;justify-content:center;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid #f0f0f0}
+.ec-ft .btn{padding:7px 32px;font-size:13px}
+.ec-ft .btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.ec-ft .btn-p:hover{background:#c0392b}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>➕</i> 添加会员</h2>
+  <a href="members.html" class="btn btn-p">+ 会员列表</a>
+</div>
+
+<div class="tw">
+<form class="ec-form" id="addForm" onsubmit="return false">
+
+<!-- 1. 会员名称 -->
+<div class="ec-row">
+  <label class="ec-lbl">会员名称<span class="req">*</span></label>
+  <div class="ec-fld">
+    <input type="text" id="fUsername" placeholder="4-16 位字符">
+  </div>
+</div>
+
+<!-- 2. 邮件地址 -->
+<div class="ec-row">
+  <label class="ec-lbl">邮件地址<span class="req">*</span></label>
+  <div class="ec-fld">
+    <input type="email" id="fEmail" placeholder="example@email.com">
+  </div>
+</div>
+
+<!-- 3. 登录密码 -->
+<div class="ec-row">
+  <label class="ec-lbl">登录密码<span class="req">*</span></label>
+  <div class="ec-fld">
+    <input type="password" id="fPassword" placeholder="至少 6 位">
+  </div>
+</div>
+
+<!-- 4. 确认密码 -->
+<div class="ec-row">
+  <label class="ec-lbl">确认密码<span class="req">*</span></label>
+  <div class="ec-fld">
+    <input type="password" id="fPassword2" placeholder="再次输入密码">
+  </div>
+</div>
+
+<!-- 5. 会员等级 -->
+<div class="ec-row">
+  <label class="ec-lbl">会员等级</label>
+  <div class="ec-fld">
+    <select id="fLevel">
+      <option value="">非特殊等级</option>
+      <!-- 等级选项由 JS 动态从后端加载，去重后显示 -->
+    </select>
+  </div>
+</div>
+
+<!-- 6. 性别 -->
+<div class="ec-row">
+  <label class="ec-lbl">性别</label>
+  <div class="ec-fld">
+    <div class="ec-radio">
+      <label><input type="radio" name="gender" value="0" checked> 保密</label>
+      <label><input type="radio" name="gender" value="1"> 男</label>
+      <label><input type="radio" name="gender" value="2"> 女</label>
+    </div>
+  </div>
+</div>
+
+<!-- 7. 出生日期 -->
+<div class="ec-row">
+  <label class="ec-lbl">出生日期</label>
+  <div class="ec-fld">
+    <div class="ec-date">
+      <select id="fYear"></select>
+      <select id="fMonth"></select>
+      <select id="fDay"></select>
+    </div>
+  </div>
+</div>
+
+<!-- 8. 信用额度 -->
+<div class="ec-row">
+  <label class="ec-lbl">信用额度</label>
+  <div class="ec-fld">
+    <input type="number" id="fCredit" value="0" min="0" style="width:120px">
+  </div>
+</div>
+
+<!-- 9. 国家 -->
+<div class="ec-row">
+  <label class="ec-lbl">国家</label>
+  <div class="ec-fld">
+    <input type="text" id="fCountry" placeholder="选填">
+  </div>
+</div>
+
+<!-- 10. 公司 -->
+<div class="ec-row">
+  <label class="ec-lbl">公司</label>
+  <div class="ec-fld">
+    <input type="text" id="fCompany" placeholder="选填">
+  </div>
+</div>
+
+<!-- 11. 电话 -->
+<div class="ec-row">
+  <label class="ec-lbl">电话</label>
+  <div class="ec-fld">
+    <input type="text" id="fPhone" placeholder="选填">
+  </div>
+</div>
+
+<!-- 12. 是否接受电子月刊 -->
+<div class="ec-row">
+  <label class="ec-lbl">是否接受定期电子月刊</label>
+  <div class="ec-fld">
+    <label class="ec-check"><input type="checkbox" id="fNewsletter"> 接受电子月刊</label>
+  </div>
+</div>
+
+<!-- 13. 爱好 -->
+<div class="ec-row">
+  <label class="ec-lbl">爱好</label>
+  <div class="ec-fld">
+    <input type="text" id="fHobby" placeholder="选填">
+  </div>
+</div>
+
+<div class="ec-ft">
+  <button type="button" class="btn btn-p" onclick="Page.save()">确定</button>
+  <button type="reset" class="btn btn-w">重置</button>
+</div>
+
+</form>
+</div>
+
+<div class="t" id="toast"></div>
+<script>
+// 初始化出生日期下拉
+(function(){
+  var ySel=document.getElementById('fYear'), mSel=document.getElementById('fMonth'), dSel=document.getElementById('fDay');
+  for(var y=2027;y>=1966;y--){var o=document.createElement('option');o.value=y;o.textContent=y;ySel.appendChild(o)}
+  for(var m=1;m<=12;m++){var o=document.createElement('option');o.value=m;o.textContent=m;mSel.appendChild(o)}
+  for(var d=1;d<=31;d++){var o=document.createElement('option');o.value=d;o.textContent=d;dSel.appendChild(o)}
+})();
+
+// 动态加载会员等级（去重）
+(function(){
+  fetch('/api/member-levels').then(function(r){return r.json()}).then(function(d){
+    var sel=document.getElementById('fLevel');
+    var list=d.data||[];
+    list.sort(function(a,b){return (a.min_points||0)-(b.min_points||0)});
+    var seen={};
+    list.forEach(function(r){
+      if(seen[r.name]) return; // 去重
+      seen[r.name]=true;
+      var o=document.createElement('option');
+      o.value=r.name;
+      o.textContent=r.name;
+      sel.appendChild(o);
+    });
+  }).catch(function(){});
+})();
+
+var Page={
+  save:function(){
+    var name=document.getElementById('fUsername').value.trim();
+    var email=document.getElementById('fEmail').value.trim();
+    var pwd=document.getElementById('fPassword').value;
+    var pwd2=document.getElementById('fPassword2').value;
+    if(!name){this.ts('请输入会员名称','err');return}
+    if(!email){this.ts('请输入邮件地址','err');return}
+    if(!pwd){this.ts('请输入密码','err');return}
+    if(pwd!==pwd2){this.ts('两次密码不一致','err');return}
+    if(pwd.length<6){this.ts('密码至少 6 位','err');return}
+
+    // 收集全部 14 个字段
+    var gender=document.querySelector('input[name=gender]:checked').value;
+    var y=document.getElementById('fYear').value,m=document.getElementById('fMonth').value,d=document.getElementById('fDay').value;
+    var birthday=y+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;
+
+    var payload={
+      username: name,
+      nickname: '',
+      phone: document.getElementById('fPhone').value,
+      email: email,
+      password: pwd,
+      level: document.getElementById('fLevel').value || '普通会员',
+      gender: gender,
+      birthday: birthday,
+      credit: parseFloat(document.getElementById('fCredit').value)||0,
+      country: document.getElementById('fCountry').value,
+      company: document.getElementById('fCompany').value,
+      hobby: document.getElementById('fHobby').value,
+      newsletter: document.getElementById('fNewsletter').checked,
+      balance: 0, points: 0,
+      reg_time: new Date().toISOString().replace('T',' ').substring(0,19),
+      last_login: '',
+      status: 'normal',
+      source: '后台添加'
+    };
+    var self=this;
+    fetch('/api/members/add',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    }).then(function(r){return r.json()}).then(function(res){
+      if(res.code===0){
+        self.ts('已添加会员 ['+name+']','ok');
+        setTimeout(function(){ location.href='members.html'; }, 900);
+      }else{self.ts(res.msg||'保存失败','err')}
+    }).catch(function(){self.ts('网络错误','err')});
+  },
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+</script>
+</body>
+</html>

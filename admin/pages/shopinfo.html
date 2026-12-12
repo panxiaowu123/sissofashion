@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>网店信息 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.btn{padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.btn:hover{border-color:#e74c3c;color:#e74c3c}
+.btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-p:hover{background:#c0392b;color:#fff}
+.btn-ok{background:#27ae60;border-color:#27ae60;color:#fff}
+.btn-ok:hover{background:#1e8449;color:#fff}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:center;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;text-align:center}
+.dt td.col-id{color:#888;width:80px}
+.dt td.col-title{text-align:left;font-weight:bold;color:#2c3e50}
+.dt td.col-title a{color:#2c3e50;text-decoration:none}
+.dt td.col-title a:hover{color:#e74c3c;text-decoration:underline}
+.dt td.col-time{color:#888;width:160px}
+.dt td.col-page{width:140px;color:#41A5E1}
+.dt tr:hover td{background:#fafbff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px;text-decoration:none}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.fb{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);font-size:12px;color:#888;text-align:center}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+.mask{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9998}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:6px;width:560px;max-width:95vw;max-height:85vh;overflow-y:auto;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.modal-hd{padding:14px 20px;border-bottom:1px solid #eee;font-size:14px;font-weight:bold;color:#2c3e50;display:flex;justify-content:space-between;align-items:center}
+.modal-hd .cx{cursor:pointer;color:#999;font-size:18px}
+.modal-bd{padding:20px}
+.modal-ft{padding:12px 20px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-end}
+.fm{margin-bottom:12px}
+.fm label{display:block;font-size:12px;color:#555;margin-bottom:4px;font-weight:bold}
+.fm label .req{color:#e74c3c;margin-left:2px}
+.fm input,.fm textarea,.fm select{width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:3px;font-size:12px;outline:none;font-family:inherit}
+.fm input:focus,.fm textarea:focus{border-color:#41A5E1}
+.fm textarea{resize:vertical;min-height:90px}
+.fm .row{display:flex;gap:12px}
+.fm .row>div{flex:1}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11px;background:#eef;color:#41A5E1}
+.tag.main{background:#fff3e0;color:#e67e22}
+</style>
+</head>
+<body>
+
+<div class="ph">
+  <h2>📋 网店信息</h2>
+  <button class="btn btn-p" onclick="Page.add()">＋ 添加新文章</button>
+</div>
+
+<div class="tw">
+  <table class="dt">
+    <thead>
+      <tr>
+        <th style="width:80px">编号</th>
+        <th>文章标题</th>
+        <th style="width:140px">关联页面</th>
+        <th style="width:180px">添加时间</th>
+        <th style="width:140px">操作</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="fb" id="ti">加载中...</div>
+
+<div class="mask" id="mask"><div class="modal">
+  <div class="modal-hd"><span id="mc-title">编辑文章</span><span class="cx" onclick="Page._cancel()">✕</span></div>
+  <div class="modal-bd">
+    <input type="hidden" id="fid">
+    <div class="fm">
+      <label>中文标题<span class="req">*</span></label>
+      <input type="text" id="ftitle" maxlength="60" placeholder="请输入中文标题">
+    </div>
+    <div class="fm row">
+      <div><label>英文标题</label><input type="text" id="ftitle_en" maxlength="60"></div>
+      <div><label>日文标题</label><input type="text" id="ftitle_jp" maxlength="60"></div>
+    </div>
+    <div class="fm">
+      <label>关联前端页面</label>
+      <select id="fpage">
+        <option value="">(无关联)</option>
+        <option value="tansuo.html">探索发现</option>
+        <option value="songli.html">送礼推荐</option>
+        <option value="vip.html">会员优选</option>
+        <option value="contactus.html">联系我们</option>
+        <option value="bussniss.html">代理招商</option>
+        <option value="joinus.html">加入我们</option>
+      </select>
+    </div>
+    <div class="fm">
+      <label>文章简介 / 内容</label>
+      <textarea id="fcontent" rows="6" placeholder="文章内容..."></textarea>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <button class="btn" onclick="Page._cancel()">取消</button>
+    <button class="btn btn-p" onclick="Page._save()">确定</button>
+  </div>
+</div></div>
+
+<div class="mask" id="delMask"><div class="modal" style="width:360px">
+  <div class="modal-hd">确认删除</div>
+  <div class="modal-bd"><p style="font-size:13px;color:#555">你确定要删除这条记录吗？此操作不可撤销。</p></div>
+  <div class="modal-ft">
+    <button class="btn" onclick="Page._cancelDel()">取消</button>
+    <button class="btn btn-p" id="delOk">确定移除</button>
+  </div>
+</div></div>
+
+<div class="t" id="toast"></div>
+
+<script>
+var API='/api/articles';
+var Page={
+  data:[],
+
+  init:function(){this.fetch();},
+
+  fetch:function(){
+    var self=this;
+    fetch(API).then(function(r){return r.json()}).then(function(res){
+      self.data=res.data||[];self.rd();
+    }).catch(function(){self.ts('加载失败','err');});
+  },
+
+  rd:function(){
+    var tb=document.getElementById('tbody'),h='',t=this.data;
+    // 按 id 倒序（远程也是加的在上面）
+    t=t.slice().sort(function(a,b){return b.id-a.id});
+    this.data_sorted=t;
+    t.forEach(function(r){
+      var tag = r.page ? '<span class="tag main">核心页面</span>' : '<span class="tag">普通</span>';
+      h+='<tr>';
+      h+='<td class="col-id">'+r.id+'</td>';
+      h+='<td class="col-title"><a href="javascript:;" onclick="Page.edit('+r.id+')">'+(r.title||'(未命名)')+'</a> '+tag+'</td>';
+      h+='<td class="col-page">'+(r.page?r.page:'—')+'</td>';
+      h+='<td class="col-time">'+(r.add_time||'-')+'</td>';
+      h+='<td><button class="bl" onclick="Page.edit('+r.id+')">编辑</button> | <button class="bl d" onclick="Page._askDel('+r.id+')">移除</button></td>';
+      h+='</tr>';
+    });
+    if(!t.length){
+      h='<tr><td colspan="5" style="padding:40px;color:#bbb">暂无文章，点击右上角添加</td></tr>';
+    }
+    tb.innerHTML=h;
+    document.getElementById('ti').innerHTML='共 <b>'+t.length+'</b> 条记录';
+  },
+
+  add:function(){
+    document.getElementById('mc-title').textContent='添加新文章';
+    document.getElementById('fid').value='';
+    document.getElementById('ftitle').value='';
+    document.getElementById('ftitle_en').value='';
+    document.getElementById('ftitle_jp').value='';
+    document.getElementById('fpage').value='';
+    document.getElementById('fcontent').value='';
+    document.getElementById('mask').classList.add('show');
+  },
+
+  edit:function(id){
+    var r=this.data.find(function(x){return x.id===id});
+    if(!r){this.ts('记录不存在','err');return;}
+    document.getElementById('mc-title').textContent='编辑文章 #'+id;
+    document.getElementById('fid').value=id;
+    document.getElementById('ftitle').value=r.title||'';
+    document.getElementById('ftitle_en').value=r.title_en||'';
+    document.getElementById('ftitle_jp').value=r.title_jp||'';
+    document.getElementById('fpage').value=r.page||'';
+    document.getElementById('fcontent').value=r.content||'';
+    document.getElementById('mask').classList.add('show');
+  },
+
+  _cancel:function(){document.getElementById('mask').classList.remove('show');},
+
+  _save:function(){
+    var id=document.getElementById('fid').value;
+    var title=document.getElementById('ftitle').value.trim();
+    if(!title){this.ts('请输入中文标题','err');return;}
+    var payload={
+      title:title,
+      title_en:document.getElementById('ftitle_en').value.trim(),
+      title_jp:document.getElementById('ftitle_jp').value.trim(),
+      page:document.getElementById('fpage').value,
+      content:document.getElementById('fcontent').value.trim()
+    };
+    var url,method;
+    if(id){
+      url=API+'/update';
+      method='POST';
+      payload.id=parseInt(id);
+    }else{
+      url=API+'/add';
+      method='POST';
+      // add_time 自动补
+      var d=new Date();
+      payload.add_time=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+
+        String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0');
+    }
+    var self=this;
+    fetch(url,{method:method,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json()}).then(function(res){
+        if(res.code===0){
+          self.ts('保存成功','ok');
+          document.getElementById('mask').classList.remove('show');
+          self.fetch();
+        }else{
+          self.ts(res.msg||'保存失败','err');
+        }
+      }).catch(function(){self.ts('网络错误','err');});
+  },
+
+  _askDel:function(id){
+    this._delId=id;
+    document.getElementById('delMask').classList.add('show');
+  },
+  _cancelDel:function(){document.getElementById('delMask').classList.remove('show');},
+
+  _doDel:function(){
+    var id=this._delId;
+    var self=this;
+    fetch(API+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+      .then(function(r){return r.json()}).then(function(res){
+        if(res.code===0){
+          self.ts('已移除','ok');
+          document.getElementById('delMask').classList.remove('show');
+          self.fetch();
+        }else{self.ts(res.msg||'移除失败','err');}
+      }).catch(function(){self.ts('网络错误','err');});
+  },
+
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)}
+};
+
+document.getElementById('delOk').addEventListener('click',function(){ Page._doDel(); });
+document.getElementById('delMask').addEventListener('click',function(e){ if(e.target===this) Page._cancelDel(); });
+document.getElementById('mask').addEventListener('click',function(e){ if(e.target===this) Page._cancel(); });
+
+Page.init();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会员等级 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.btn-d{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-d:hover{background:#c0392b;color:#fff}
+.btn-w{background:#fff;border-color:#ddd;color:#444}
+.btn-w:hover{border-color:#41A5E1;color:#41A5E1}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.sb{padding:8px 18px;border-bottom:1px solid #f0f0f0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff}
+.sb label{color:#888;font-size:12px}
+.sb select,.sb input{border:1px solid #ddd;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
+.sb input[type=text]{width:180px}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}.t.info{background:#41A5E1}
+
+/* ===== 弹窗遮罩 & 表单（复刻 ECSHOP admin 样式）===== */
+.modal-mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:900;display:none;align-items:center;justify-content:center}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,.15);width:520px;max-height:90vh;overflow-y:auto}
+.modal-hd{padding:12px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;background:#fafbfc;border-radius:4px 4px 0 0}
+.modal-hd h3{font-size:14px;color:#2c3e50;font-weight:bold}
+.modal-hd .close{background:none;border:none;font-size:18px;color:#999;cursor:pointer;padding:0 4px;line-height:1}
+.modal-hd .close:hover{color:#333}
+.modal-bd{padding:20px 24px}
+.modal-ft{padding:12px 20px;border-top:1px solid #eee;display:flex;justify-content:center;gap:10px}
+/* ECSHOP 表单样式 */
+.ec-form .ec-row{display:flex;align-items:flex-start;margin-bottom:14px;gap:10px}
+.ec-form .ec-row label.ec-lbl{width:110px;text-align:right;padding-top:6px;color:#555;font-size:12px;flex-shrink:0}
+.ec-form .ec-row label.ec-lbl .req{color:#e74c3c;margin-left:2px}
+.ec-form .ec-row .ec-fld{flex:1;min-width:0}
+.ec-form .ec-row input[type=text],.ec-form .ec-row input[type=number],.ec-form .ec-row select{
+  border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;width:240px;background:#fff;color:#333
+}
+.ec-form .ec-row input:focus,.ec-form .ec-row select:focus{border-color:#41A5E1;outline:none}
+.ec-form .ec-row .ec-hint{color:#999;font-size:11px;margin-top:3px;line-height:1.5}
+.ec-form .ec-row .ec-hint em{color:#e67e22;font-style:normal}
+.ec-form .ec-row .ec-check{display:flex;align-items:center;gap:6px;padding-top:6px;cursor:pointer;color:#555;font-size:12px}
+.ec-form .ec-row .ec-check input{margin:0}
+.ec-form .ec-row .ec-q{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;background:#41A5E1;color:#fff;border-radius:50%;font-size:10px;cursor:help;vertical-align:middle;margin-left:4px}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>⭐</i> 会员等级 <small>会员等级设置</small></h2>
+  <div class="tb"><button class="btn btn-p" onclick="Page.add()">+ 新增等级</button></div>
+</div>
+<div class="sb">
+  <label>关键字</label>
+  <input type="text" id="kw" placeholder="搜索...">
+  <button class="btn btn-p" onclick="Page.rd()">🔍 搜索</button>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:40px"><input type="checkbox" id="ckall"></th><th style="width:50px">ID</th><th style="width:180px">等级名称</th><th style="width:100px">最低积分</th><th style="width:100px">最高积分</th><th style="width:100px">初始折扣率(%)</th><th style="width:100px">特殊会员组</th><th style="width:160px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="8">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg" id="pg"></div>
+</div>
+<div class="t" id="toast"></div>
+
+<!-- ======= 弹窗：新增/编辑会员等级 ======= -->
+<div class="modal-mask" id="modal">
+<div class="modal">
+  <div class="modal-hd">
+    <h3 id="modalTitle">添加会员等级</h3>
+    <button class="close" onclick="Page.closeModal()">×</button>
+  </div>
+  <div class="modal-bd">
+    <form class="ec-form" id="rankForm" onsubmit="return false">
+      <div class="ec-row">
+        <label class="ec-lbl">会员等级名称<span class="req">*</span></label>
+        <div class="ec-fld">
+          <input type="text" id="fName" placeholder="例如：黄金会员、vip">
+        </div>
+      </div>
+      <div class="ec-row">
+        <label class="ec-lbl">积分下限</label>
+        <div class="ec-fld">
+          <input type="number" id="fMin" value="0" min="0">
+        </div>
+      </div>
+      <div class="ec-row">
+        <label class="ec-lbl">积分上限</label>
+        <div class="ec-fld">
+          <input type="number" id="fMax" value="0" min="0">
+        </div>
+      </div>
+      <div class="ec-row">
+        <label class="ec-lbl"></label>
+        <div class="ec-fld">
+          <label class="ec-check"><input type="checkbox" id="fShowPrice"> 在商品详情页显示该会员等级的商品价格</label>
+        </div>
+      </div>
+      <div class="ec-row">
+        <label class="ec-lbl"></label>
+        <div class="ec-fld">
+          <label class="ec-check"><input type="checkbox" id="fSpecial"> 特殊会员组 <span class="ec-q" title="特殊会员组的会员不会随着积分的变化而变化">?</span></label>
+          <div class="ec-hint">特殊会员组的会员不会随着积分的变化而变化</div>
+        </div>
+      </div>
+      <div class="ec-row">
+        <label class="ec-lbl">初始折扣率<span class="req">*</span></label>
+        <div class="ec-fld">
+          <input type="number" id="fDiscount" value="100" min="0" max="100" style="width:120px">
+          <div class="ec-hint">请填写为 0-100 的整数。如填入 <em>80</em>，表示初始折扣率为 <em>8折</em></div>
+        </div>
+      </div>
+    </form>
+  </div>
+  <div class="modal-ft">
+    <button class="btn btn-p" onclick="Page.save()">确定</button>
+    <button class="btn btn-w" onclick="Page.closeModal()">重置</button>
+  </div>
+</div>
+</div>
+
+<script>
+var Page={
+  api: '/api/member-levels',
+  data:[], p:1, ps:15, editingId:null,
+  load:function(){
+    var self=this;
+    fetch(this.api).then(function(r){return r.json()}).then(function(d){
+      self.data=d.data||[];self.rd();
+    }).catch(function(){self.ts('加载失败','err')});
+  },
+  rd:function(){
+    var kw=(document.getElementById('kw').value||'').toLowerCase();
+    var list=this.data;
+    if(kw){
+      list=this.data.filter(function(r){
+        for(var k in r){ if(String(r[k]).toLowerCase().indexOf(kw)>=0)return true; }
+        return false;
+      });
+    }
+    var st=(this.p-1)*this.ps;
+    var rs=list.slice(st,st+this.ps);
+    var tb=document.getElementById('tbody');
+    var self=this;
+    if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="8">暂无数据</td></tr>'}
+    else{
+      var h='';
+      for(var i=0;i<rs.length;i++){
+        var r=rs[i];h+='<tr>';
+        h+='<td><input type="checkbox" class="rc" value="'+(r.id||'')+'"></td>';
+        h+='<td>'+(r.id||'-')+'</td>';
+        h+='<td style="font-weight:bold;color:#2c3e50">'+(r.name||'-')+'</td>';
+        h+='<td>'+(r.min_points||0)+'</td>';
+        h+='<td>'+(r.max_points||0)+'</td>';
+        h+='<td>'+(r.discount!=null?r.discount+'%':'100%')+'</td>';
+        h+='<td>'+(r.special?'<span style="color:#e67e22;font-weight:bold">是</span>':'<span style="color:#999">否</span>')+'</td>';
+        h+='<td>'+self.actHtml(r)+'</td></tr>';
+      }
+      tb.innerHTML=h;
+    }
+    var t=list.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+    document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+    var pgh='';
+    for(var j=1;j<=pg;j++){ pgh+='<button class="pb '+(j===this.p?'a':'')+'" onclick="Page.go('+j+')">'+j+'</button>'; }
+    document.getElementById('pg').innerHTML=pgh;
+  },
+  go:function(n){this.p=n;this.rd()},
+  actHtml:function(r){
+    return '<button class="bl" onclick="Page.ed('+(r.id||0)+')">编辑</button><span style="color:#ddd">|</span><button class="bl d" onclick="Page.dl('+(r.id||0)+')">删除</button>';
+  },
+
+  // ===== 弹窗相关 =====
+  add:function(){
+    this.editingId=null;
+    document.getElementById('modalTitle').textContent='添加会员等级';
+    document.getElementById('fName').value='';
+    document.getElementById('fMin').value=0;
+    document.getElementById('fMax').value=0;
+    document.getElementById('fDiscount').value=100;
+    document.getElementById('fShowPrice').checked=true;
+    document.getElementById('fSpecial').checked=false;
+    document.getElementById('modal').classList.add('show');
+    setTimeout(function(){document.getElementById('fName').focus()},100);
+  },
+  ed:function(id){
+    var r=null;
+    for(var i=0;i<this.data.length;i++) if(this.data[i].id===id){r=this.data[i];break}
+    if(!r){this.ts('数据不存在','err');return}
+    this.editingId=id;
+    document.getElementById('modalTitle').textContent='编辑会员等级: '+r.name;
+    document.getElementById('fName').value=r.name||'';
+    document.getElementById('fMin').value=r.min_points||0;
+    document.getElementById('fMax').value=r.max_points||0;
+    document.getElementById('fDiscount').value=r.discount!=null?r.discount:100;
+    document.getElementById('fShowPrice').checked=true;
+    document.getElementById('fSpecial').checked=!!r.special;
+    document.getElementById('modal').classList.add('show');
+    setTimeout(function(){document.getElementById('fName').focus()},100);
+  },
+  closeModal:function(){
+    document.getElementById('modal').classList.remove('show');
+    this.editingId=null;
+  },
+  save:function(){
+    var name=document.getElementById('fName').value.trim();
+    var min=parseInt(document.getElementById('fMin').value)||0;
+    var max=parseInt(document.getElementById('fMax').value)||0;
+    var discount=parseInt(document.getElementById('fDiscount').value);
+    var special=document.getElementById('fSpecial').checked;
+    if(!name){this.ts('请输入等级名称','err');return}
+    if(isNaN(discount)||discount<0||discount>100){this.ts('折扣率必须为 0-100 整数','err');return}
+    if(max>0 && min>=max){this.ts('积分上限必须大于下限','err');return}
+
+    var payload={name:name,min_points:min,max_points:max,discount:discount,special:special,status:1};
+    var url=this.api.replace(/\/$/,'')+(this.editingId?'/update':'/add');
+    if(this.editingId) payload.id=this.editingId;
+
+    var self=this;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){
+          self.ts(self.editingId?'已保存':'已添加','ok');
+          self.closeModal();
+          self.load();
+        }else{self.ts(d.msg||'保存失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  dl:function(id){
+    if(!confirm('确认删除 ID='+id+'?'))return;
+    var url=this.api.replace(/\/$/,'')+'/delete';
+    var self=this;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){self.ts('已删除','ok');self.load()}else{self.ts(d.msg||'删除失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+document.getElementById('ckall').addEventListener('change',function(){
+  document.querySelectorAll('.rc').forEach(function(c){c.checked=this.checked}.bind(this));
+});
+// 点遮罩关闭
+document.getElementById('modal').addEventListener('click',function(e){
+  if(e.target===this) Page.closeModal();
+});
+// ESC 关闭
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') Page.closeModal();
+});
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+</script>
+</body>
+</html>
