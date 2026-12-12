@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会员列表 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.btn-d{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-d:hover{background:#c0392b;color:#fff}
+.btn-w{background:#fff;border-color:#ddd;color:#444}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.sb{padding:8px 18px;border-bottom:1px solid #f0f0f0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff}
+.sb label{color:#888;font-size:12px}
+.sb select,.sb input{border:1px solid #ddd;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
+.sb input[type=text]{width:180px}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}.t.info{background:#41A5E1}
+.sb2{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px}
+.sb2.normal{background:#e8f5e9;color:#27ae60}.sb2.frozen{background:#ffebee;color:#c0392b}
+.sb2.on{background:#e8f5e9;color:#27ae60}.sb2.off{background:#f5f5f5;color:#999}
+.sb2.pending{background:#fff3e0;color:#e67e22}.sb2.processing{background:#e3f2fd;color:#2980b9}
+.sb2.completed{background:#e8f5e9;color:#27ae60}.sb2.refund{background:#ffebee;color:#c0392b}
+.sb2.cancelled{background:#f5f5f5;color:#999}
+
+/* ===== 弹窗通用 ===== */
+.mm{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:900;display:none;align-items:center;justify-content:center}
+.mm.show{display:flex}
+.md{background:#fff;border-radius:4px;box-shadow:0 6px 30px rgba(0,0,0,.2);max-height:92vh;overflow:hidden;display:flex;flex-direction:column}
+.md-hd{padding:10px 18px;background:#41A5E1;color:#fff;font-size:14px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.md-hd .mc{background:none;border:none;color:#fff;font-size:18px;cursor:pointer;opacity:.8}
+.md-bd{padding:18px 22px;overflow-y:auto;flex:1}
+.md-ft{padding:10px 18px;border-top:1px solid #eee;display:flex;justify-content:center;gap:10px;flex-shrink:0;background:#fafbfc}
+
+/* ===== 编辑会员弹窗（复刻 ECSHOP admin）===== */
+.ec-row{display:flex;align-items:flex-start;margin-bottom:12px;gap:10px}
+.ec-row label.ec-lbl{width:100px;text-align:right;padding-top:6px;color:#555;font-size:12px;flex-shrink:0}
+.ec-row .ec-fld{flex:1;min-width:0}
+.ec-row input[type=text],.ec-row input[type=password],.ec-row input[type=email],.ec-row input[type=number],.ec-row select{
+  border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;width:200px;background:#fff;color:#333
+}
+.ec-row .ec-hint{color:#999;font-size:11px;margin-top:2px}
+.ec-row .ec-link{color:#41A5E1;cursor:pointer;font-size:11px;margin-left:6px;text-decoration:underline}
+.ec-row .ec-radio{display:flex;gap:14px;padding-top:5px}
+.ec-row .ec-radio label{display:flex;align-items:center;gap:3px;cursor:pointer;color:#555;font-size:12px}
+.ec-money{color:#27ae60;font-weight:bold;font-size:13px}
+.ec-q{display:inline-block;width:14px;height:14px;line-height:13px;text-align:center;background:#41A5E1;color:#fff;border-radius:50%;font-size:10px;cursor:help;margin-left:2px;vertical-align:middle}
+
+/* ===== 订单弹窗 ===== */
+.ord-sum{display:flex;gap:18px;padding:12px 16px;background:#f8f9fb;border-radius:3px;margin-bottom:14px}
+.ord-sum .os-item{text-align:center}
+.ord-sum .os-val{font-size:18px;font-weight:bold;color:#2c3e50}
+.ord-sum .os-lbl{font-size:11px;color:#888;margin-top:2px}
+.ord-tbl{width:100%;border-collapse:collapse}
+.ord-tbl th{background:#f5f7fa;padding:8px 10px;text-align:left;font-size:11px;font-weight:bold;color:#555;border-bottom:1px solid #eaeaea}
+.ord-tbl td{padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:11px;color:#444}
+.ord-tbl .ord-no{font-weight:bold;color:#41A5E1;cursor:pointer}
+.ord-tbl .ord-no:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>👥</i> 会员列表 <small>所有注册会员</small></h2>
+  <div class="tb"><button class="btn btn-p" onclick="Page.add()">+ 添加会员</button> <button class="btn">📤 导出</button></div>
+</div>
+<div class="sb">
+  <label>关键字</label>
+  <input type="text" id="kw" placeholder="搜索 ID/用户名/邮箱">
+  <button class="btn btn-p" onclick="Page.rd()">🔍 搜索</button>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:36px"><input type="checkbox" id="ckall"></th><th style="width:60px">编号</th><th>会员名称</th><th>邮件地址</th><th style="width:70px">是否已验证</th><th style="width:80px">可用资金</th><th style="width:80px">冻结资金</th><th style="width:70px">等级积分</th><th style="width:70px">消费积分</th><th style="width:90px">注册日期</th><th style="width:180px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="11">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg" id="pg"></div>
+</div>
+<div class="t" id="toast"></div>
+
+<!-- ========== 弹窗 1：编辑会员（复刻目标站截图1）========== -->
+<div class="mm" id="editModal">
+<div class="md" style="width:680px">
+  <div class="md-hd"><span id="editTitle">编辑会员账号</span><button class="mc" onclick="Page.closeEdit()">×</button></div>
+  <div class="md-bd" id="editForm"></div>
+  <div class="md-ft">
+    <button class="btn btn-p" onclick="Page.saveEdit()">确定</button>
+    <button class="btn btn-w" onclick="Page.closeEdit()">重置</button>
+  </div>
+</div>
+</div>
+
+<!-- ========== 弹窗 2：查看该用户订单（复刻目标站截图2）========== -->
+<div class="mm" id="orderModal">
+<div class="md" style="width:880px">
+  <div class="md-hd"><span id="orderTitle">会员订单列表</span><button class="mc" onclick="Page.closeOrder()">×</button></div>
+  <div class="md-bd" id="orderBox" style="padding:14px 18px"></div>
+  <div class="md-ft"><button class="btn btn-w" onclick="Page.closeOrder()">关闭</button></div>
+</div>
+</div>
+
+<script>
+function Fprice(v){ return (v==null||v==='-')?'-':'<span style="color:#e74c3c;font-weight:bold">¥'+v+'</span>' }
+function Fstatus(v){ var m={normal:'正常',frozen:'已冻结'};var cls=v==='frozen'?'frozen':'normal';return '<span class="sb2 '+cls+'">'+(m[v]||v)+'</span>' }
+function Flevel(v){ var c={'普通会员':'#95a5a6','黄金会员':'#f39c12','VIP会员':'#41A5E1','钻石会员':'#9b59b6'};return '<span style="color:'+(c[v]||'#666')+';font-weight:bold">'+(v||'普通会员')+'</span>' }
+function Fos(v){
+  var map={unconfirmed:'未确认',confirmed_unpaid:'已确认·未付款',shipped:'已发货',completed:'已完成',refunded:'已退款',cancelled:'已取消',paid:'已付款'};
+  var cls={unconfirmed:'pending',confirmed_unpaid:'pending',shipped:'processing',completed:'completed',refunded:'refund',cancelled:'cancelled',paid:'completed'};
+  return '<span class="sb2 '+(cls[v]||'pending')+'">'+(map[v]||v)+'</span>';
+}
+
+var Page={
+  api: '/api/members',
+  ordersApi: '/api/orders',
+  data:[], p:1, ps:15,
+  editingId:null, viewingEmail:null,
+  load:function(){
+    var self=this;
+    fetch(this.api).then(function(r){return r.json()}).then(function(d){
+      self.data=d.data||[];self.rd();
+    }).catch(function(){self.ts('加载失败','err')});
+  },
+  rd:function(){
+    var kw=(document.getElementById('kw').value||'').toLowerCase();
+    var list=this.data;
+    if(kw){
+      list=this.data.filter(function(r){
+        for(var k in r){ if(String(r[k]).toLowerCase().indexOf(kw)>=0)return true; }
+        return false;
+      });
+    }
+    var st=(this.p-1)*this.ps;
+    var rs=list.slice(st,st+this.ps);
+    var tb=document.getElementById('tbody');
+    var self=this;
+    if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="11">暂无数据</td></tr>'}
+    else{
+      var h='';
+      for(var i=0;i<rs.length;i++){
+        var r=rs[i];h+='<tr>';
+        h+='<td><input type="checkbox" class="rc" value="'+(r.user_id||'')+'"></td>';
+        h+='<td>'+(r.user_id||'-')+'</td>';
+        h+='<td style="font-weight:bold">'+(r.user_name||'-')+'</td>';
+        h+='<td>'+(r.email||'-')+'</td>';
+        h+='<td>'+(r.is_validated?'✔':'✘')+'</td>';
+        h+='<td>'+Fprice(r.available_amount)+'</td>';
+        h+='<td>'+Fprice(r.frozen_amount)+'</td>';
+        h+='<td>'+(r.rank_points||0)+'</td>';
+        h+='<td>'+(r.pay_points||0)+'</td>';
+        h+='<td>'+(r.reg_time||'-')+'</td>';
+        h+='<td>'+self.actHtml(r)+'</td></tr>';
+      }
+      tb.innerHTML=h;
+    }
+    var t=list.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+    document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+    var pgh='';
+    for(var j=1;j<=pg;j++){ pgh+='<button class="pb '+(j===this.p?'a':'')+'" onclick="Page.go('+j+')">'+j+'</button>'; }
+    document.getElementById('pg').innerHTML=pgh;
+  },
+  go:function(n){this.p=n;this.rd()},
+  actHtml:function(r){
+    var eid=r.user_id||0, email=r.email||'', uname=r.user_name||'';
+    var viewHref='orders.html?email='+encodeURIComponent(email)+'&username='+encodeURIComponent(uname);
+    return '<a class="bl" href="'+viewHref+'">查看订单</a><span style="color:#ddd">|</span>'+
+           '<button class="bl" onclick="Page.ed('+eid+')">编辑</button><span style="color:#ddd">|</span>'+
+           '<button class="bl d" onclick="Page.dl('+eid+')">删除</button>';
+  },
+
+  // ========== 查看订单弹窗 ==========
+  view:function(id,email){
+    if(!email){this.ts('该会员暂无邮箱，无法关联订单','err');return}
+    this.viewingEmail=email;
+    document.getElementById('orderTitle').innerHTML='会员订单列表 — <b>'+email+'</b>';
+    document.getElementById('orderModal').classList.add('show');
+    var self=this;
+    fetch(this.ordersApi).then(function(r){return r.json()}).then(function(d){
+      var list=d.data||[];
+      // 匹配 email 或 receiver
+      var matched=list.filter(function(o){return o.email===email || o.receiver===self._getUsernameByEmail(email)});
+      self.renderOrders(matched, email);
+    }).catch(function(){self.renderOrders([],email)});
+  },
+  _getUsernameByEmail:function(email){
+    for(var i=0;i<this.data.length;i++) if(this.data[i].email===email) return this.data[i].user_name;
+    return '';
+  },
+  renderOrders:function(orders,email){
+    var box=document.getElementById('orderBox');
+    var sumOrder=orders.length;
+    var sumTotal=0;
+    orders.forEach(function(o){sumTotal+=o.payable_amount||0});
+    if(orders.length===0){
+      box.innerHTML='<div style="text-align:center;padding:40px;color:#bbb">😕 该会员暂无订单记录</div>';
+      return;
+    }
+    var h='';
+    h+='<div class="ord-sum">';
+    h+='<div class="os-item"><div class="os-val" style="color:#41A5E1">'+sumOrder+'</div><div class="os-lbl">订单总数</div></div>';
+    h+='<div class="os-item"><div class="os-val" style="color:#e74c3c">¥'+sumTotal.toFixed(2)+'</div><div class="os-lbl">总消费金额</div></div>';
+    h+='<div class="os-item"><div class="os-val" style="color:#27ae60">'+orders.filter(function(o){return o.status==='completed'}).length+'</div><div class="os-lbl">已完成</div></div>';
+    h+='</div>';
+    h+='<table class="ord-tbl"><thead><tr>';
+    h+='<th>订单号</th><th>下单时间</th><th>收货人</th><th>总金额</th><th>应付</th><th>货币</th><th>状态</th><th>支付方式</th>';
+    h+='</tr></thead><tbody>';
+    orders.forEach(function(o){
+      h+='<tr>';
+      h+='<td class="ord-no">'+o.order_no+'</td>';
+      h+='<td>'+(o.order_time||'-')+'</td>';
+      h+='<td>'+(o.receiver||'-')+'</td>';
+      h+='<td>¥'+(o.total_amount||0).toFixed(2)+'</td>';
+      h+='<td style="font-weight:bold;color:#e74c3c">¥'+(o.payable_amount||0).toFixed(2)+'</td>';
+      h+='<td>'+(o.currency||'CNY')+'</td>';
+      h+='<td>'+Fos(o.status)+'</td>';
+      h+='<td>'+(o.pay_method||'-')+'</td>';
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+    box.innerHTML=h;
+  },
+  closeOrder:function(){document.getElementById('orderModal').classList.remove('show')},
+
+  // ========== 编辑弹窗（复刻 ECSHOP admin）==========
+  ed:function(id){
+    var r=null;
+    for(var i=0;i<this.data.length;i++) if(this.data[i].user_id===id){r=this.data[i];break}
+    if(!r){this.ts('数据不存在','err');return}
+    this.editingId=id;
+    document.getElementById('editTitle').textContent='编辑会员账号 - '+r.user_name;
+    var h='';
+    h+='<div class="ec-row"><label class="ec-lbl">会员名称</label><div class="ec-fld"><input type="text" id="eUsername" value="'+(r.user_name||'')+'"></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl">可用资金</label><div class="ec-fld"><span class="ec-money">¥'+(r.available_amount!=null?r.available_amount.toFixed(2):'0.00')+' CNY</span><span class="ec-link">查看明细</span></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl">冻结资金</label><div class="ec-fld"><span class="ec-money">¥'+(r.frozen_amount!=null?r.frozen_amount.toFixed(2):'0.00')+' CNY</span><span class="ec-link">查看明细</span></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl"><span class="ec-q" title="等级积分是一种累计的积分，系统根据积分来判定用户的会员等级">?</span>等级积分</label><div class="ec-fld"><input type="number" id="eLvPts" value="'+(r.rank_points||0)+'" style="width:80px"><span class="ec-link">查看明细</span></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl"><span class="ec-q" title="消费积分是一种站内货币，用户在购物时可支付一定比例的积分">?</span>消费积分</label><div class="ec-fld"><input type="number" id="eCpPts" value="'+(r.pay_points||0)+'" style="width:80px"><span class="ec-link">查看明细</span></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl">邮件地址<span style="color:#e74c3c">*</span></label><div class="ec-fld"><input type="email" id="eEmail" value="'+(r.email||'')+'"></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl">新密码</label><div class="ec-fld"><input type="password" id="ePwd" placeholder="留空则不修改"></div></div>';
+    h+='<div class="ec-row"><label class="ec-lbl">确认密码</label><div class="ec-fld"><input type="password" id="ePwd2" placeholder="再次输入"></div></div>';
+    document.getElementById('editForm').innerHTML=h;
+    document.getElementById('editModal').classList.add('show');
+  },
+  closeEdit:function(){document.getElementById('editModal').classList.remove('show');this.editingId=null},
+  saveEdit:function(){
+    var payload={user_id:this.editingId};
+    var u=document.getElementById('eUsername').value.trim();
+    var e=document.getElementById('eEmail').value.trim();
+    if(!u){this.ts('会员名称必填','err');return}
+    if(!e){this.ts('邮件地址必填','err');return}
+    payload.user_name=u; payload.email=e;
+    var newPwd=document.getElementById('ePwd').value;
+    var newPwd2=document.getElementById('ePwd2').value;
+    if(newPwd){
+      if(newPwd!==newPwd2){this.ts('两次密码不一致','err');return}
+      payload.password=newPwd;
+    }
+    payload.rank_points=parseInt(document.getElementById('eLvPts').value)||0;
+    payload.pay_points=parseInt(document.getElementById('eCpPts').value)||0;
+    var self=this;
+    fetch('/api/members/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){self.ts('已保存','ok');self.closeEdit();self.load()}else{self.ts(d.msg||'保存失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  add:function(){location.href='member-add.html'},
+  dl:function(id){
+    if(!confirm('确认删除 ID='+id+'?'))return;
+    var self=this;
+    fetch(this.api.replace(/\/$/,'')+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:id})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){self.ts('已删除','ok');self.load()}else{self.ts(d.msg||'删除失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+document.getElementById('ckall').addEventListener('change',function(){
+  document.querySelectorAll('.rc').forEach(function(c){c.checked=this.checked}.bind(this));
+});
+// ESC 关闭弹窗
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){Page.closeEdit();Page.closeOrder()}
+});
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+</script>
+</body>
+</html>
