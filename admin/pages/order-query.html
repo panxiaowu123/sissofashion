@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>管理中心 - 订单查询</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei","PingFang SC",Arial,sans-serif;color:#333;background:#f0f2f5}
+a{color:#3b99fc;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ===== 页面头部 ===== */
+.page-hd{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.page-hd h1{font-size:15px;color:#333;font-weight:bold}
+.page-hd h1::before{content:"";display:inline-block;width:3px;height:14px;background:#3b99fc;margin-right:8px;vertical-align:middle;border-radius:1px}
+.btn-add{display:inline-block;padding:6px 16px;background:#fff;color:#e74c3c;border:1px solid #e74c3c;border-radius:3px;font-size:12px;cursor:pointer;text-decoration:none}
+.btn-add:hover{background:#fef5f5;color:#c0392b;text-decoration:none}
+
+/* ===== 主容器 ===== */
+.main{padding:15px}
+
+/* ===== 查询表单 ===== */
+.query-form{background:#fff;border:1px solid #e5e5e5;border-radius:3px;padding:20px 24px 16px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:1100px}
+
+.form-col{display:flex;flex-direction:column;gap:0}
+
+.form-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px dashed #f0f0f0;gap:10px}
+.form-row:last-child{border-bottom:none}
+
+.form-row label{width:80px;color:#666;font-size:12px;text-align:right;flex-shrink:0}
+.form-row label::before{content:"";display:inline-block;width:4px;height:4px;background:#bbb;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+.form-row input[type=text],.form-row input[type=date],.form-row select{
+  flex:1;min-width:0;border:1px solid #d9d9d9;border-radius:3px;padding:5px 8px;font-size:12px;font-family:inherit;outline:none;background:#fff;max-width:260px
+}
+.form-row input:focus,.form-row select:focus{border-color:#3b99fc}
+
+/* 特殊行：跨两列 */
+.form-row.full{grid-column:1/-1}
+.form-row.full input[type=text]{max-width:none;flex:1}
+
+/* 下单时间：选择器 + 日期范围 */
+.time-range{display:flex;gap:6px;flex:1;align-items:center;flex-wrap:wrap}
+.time-range select{max-width:110px;flex:none}
+.time-range .date-inputs{display:flex;gap:4px;align-items:center}
+.time-range .date-inputs .sep{color:#999}
+.time-range .date-inputs input{width:120px;max-width:120px}
+
+/* 状态三连行 */
+.status-row{grid-column:1/-1}
+.status-row .status-group{display:flex;gap:24px;align-items:center;flex:1}
+.status-row .status-group .sr-item{display:flex;align-items:center;gap:6px}
+.status-row .status-group .sr-item label{width:auto;text-align:right;margin-right:0;min-width:60px}
+.status-row .status-group .sr-item select{max-width:140px}
+
+/* ===== 操作按钮区 ===== */
+.actions{display:flex;gap:12px;justify-content:center;padding:18px 0 4px;margin-top:4px;border-top:1px solid #f0f0f0;max-width:1100px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:7px 28px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{border-color:#3b99fc;color:#3b99fc}
+.btn-primary{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-primary:hover{background:#c0392b;border-color:#c0392b;color:#fff}
+
+/* ===== 页脚 ===== */
+.footer{text-align:center;padding:15px;color:#999;font-size:11px;margin-top:16px}
+.footer .perf{margin-bottom:4px}
+
+/* ===== 查询结果占位 ===== */
+.result-area{background:#fff;border:1px solid #e5e5e5;border-radius:3px;padding:40px;margin-top:14px;text-align:center;color:#bbb;font-size:13px}
+.result-area .icon{font-size:42px;color:#e0e0e0;margin-bottom:12px}
+.result-area .tip{font-size:12px;color:#999}
+.result-area .tip b{color:#3b99fc;font-weight:normal}
+
+/* ========== 搜索结果：复用订单列表同款样式 ========== */
+.table-wrap{background:#fff;border:1px solid #e5e5e5;border-radius:3px;overflow-x:auto;margin-top:14px}
+table.list-table{width:100%;border-collapse:collapse;font-size:12px}
+table.list-table thead th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+table.list-table tbody td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top;color:#333}
+table.list-table tbody tr:hover td{background:#fafbff}
+table.list-table .col-ck{width:30px;text-align:center}
+table.list-table .col-no{width:150px}
+table.list-table .col-time{width:100px}
+table.list-table .col-amount{width:90px;text-align:right}
+table.list-table .col-payable{width:90px;text-align:right}
+table.list-table .col-cur{width:70px;text-align:center}
+table.list-table .col-curtotal{width:90px;text-align:right}
+table.list-table .col-status{width:150px}
+table.list-table .col-op{width:60px;text-align:center}
+.receiver-cell{line-height:1.5}
+.receiver-cell .name-tel{color:#333}
+.receiver-cell .name-tel b{color:#222}
+.receiver-cell .name-tel i{color:#888;font-style:normal;margin-left:2px}
+.receiver-cell .addr{color:#888;font-size:11px;margin-top:2px}
+.amount{font-family:"Consolas",monospace;color:#333;text-align:right}
+.amount b{color:#e74c3c;font-weight:normal}
+.order-status{font-size:11px;line-height:1.6}
+.order-status .st{margin-right:4px}
+.order-status .st.cf{color:#e67e22}
+.order-status .st.pd{color:#2980b9}
+.order-status .st.sp{color:#27ae60}
+.order-status .st.cancelled{color:#999;text-decoration:line-through}
+.empty-row td{text-align:center;padding:60px 20px;color:#bbb}
+.batch-bar{background:#fff;border:1px solid #e5e5e5;border-top:none;padding:10px 18px;display:flex;gap:8px;align-items:center;border-radius:0 0 3px 3px;margin-top:0}
+.btn-batch{padding:5px 14px;background:#e74c3c;border:1px solid #e74c3c;color:#fff;border-radius:3px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-batch:hover{background:#c0392b;border-color:#c0392b;color:#fff}
+.btn-batch.blue{background:#3b99fc;border-color:#3b99fc}
+.btn-batch.blue:hover{background:#2a88eb;border-color:#2a88eb}
+.pagination-bar{background:#fff;border:1px solid #e5e5e5;border-top:none;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666;margin-top:1px;border-radius:0 0 3px 3px}
+.pagination-bar .pg-info b{color:#3b99fc;font-weight:normal}
+.pagination-bar select{border:1px solid #d9d9d9;border-radius:3px;padding:2px 4px;font-size:12px;font-family:inherit;margin:0 4px}
+.pg-btns{display:flex;gap:2px}
+.pg-btns .pg-btn{padding:3px 8px;border:1px solid #e5e5e5;background:#fff;border-radius:2px;cursor:pointer;font-size:11px;color:#555;font-family:inherit}
+.pg-btns .pg-btn:hover{border-color:#3b99fc;color:#3b99fc}
+.pg-btns .pg-btn.active{background:#3b99fc;border-color:#3b99fc;color:#fff}
+.pg-btns .pg-btn:disabled{color:#ccc;cursor:not-allowed;border-color:#eee}
+</style>
+</head>
+<body>
+
+<!-- 页面头部 -->
+<div class="page-hd">
+  <h1>管理中心 - 订单查询</h1>
+  <a class="btn-add" href="orders.html">+ 订单列表</a>
+</div>
+
+<!-- 主容器 -->
+<div class="main">
+
+  <!-- 查询表单 -->
+  <div class="query-form">
+    <div class="form-grid">
+
+      <!-- ===== 左列：客户/订单信息 ===== -->
+      <div class="form-col">
+
+        <div class="form-row full">
+          <label>订单号</label>
+          <input type="text" id="q_order_no" placeholder="请输入订单号，多个用逗号分隔">
+        </div>
+
+        <div class="form-row">
+          <label>电子邮件</label>
+          <input type="text" id="q_email" placeholder="购买人邮箱">
+        </div>
+
+        <div class="form-row">
+          <label>购买人</label>
+          <input type="text" id="q_buyer" placeholder="购买人姓名">
+        </div>
+
+        <div class="form-row full">
+          <label>地址</label>
+          <input type="text" id="q_address" placeholder="订单收货地址关键词">
+        </div>
+
+        <div class="form-row">
+          <label>电话</label>
+          <input type="text" id="q_tel" placeholder="固定电话">
+        </div>
+
+        <!-- 所在地区：国家选择 -->
+        <div class="form-row">
+          <label>所在地区</label>
+          <select id="q_country"></select>
+        </div>
+
+        <div class="form-row">
+          <label>配送方式</label>
+          <select id="q_shipping">
+            <option value="">请选择...</option>
+            <option>UPS空运</option>
+            <option>UPS海运</option>
+            <option>DHL空运</option>
+            <option>DHL海运</option>
+            <option>ZTO express</option>
+            <option>邮局平邮</option>
+            <option>顺丰速运</option>
+            <option>申通快递</option>
+            <option>运费到付</option>
+            <option>国内快递</option>
+            <option>国际快递</option>
+          </select>
+        </div>
+
+        <!-- 下单时间范围 -->
+        <div class="form-row full">
+          <label>下单时间</label>
+          <div class="time-range">
+            <select id="q_time_preset">
+              <option value="">请选择...</option>
+              <option value="today">今天</option>
+              <option value="yesterday">昨天</option>
+              <option value="7days">最近7天</option>
+              <option value="30days">最近30天</option>
+              <option value="thismonth">本月</option>
+              <option value="lastmonth">上月</option>
+              <option value="custom">自定义</option>
+            </select>
+            <div class="date-inputs">
+              <input type="date" id="q_time_from"> <span class="sep">至</span>
+              <input type="date" id="q_time_to">
+            </div>
+          </div>
+        </div>
+
+        <!-- 状态三连行 -->
+        <div class="form-row full status-row">
+          <div class="status-group">
+            <div class="sr-item">
+              <label>订单状态</label>
+              <select id="q_order_status">
+                <option value="">请选择...</option>
+                <option value="unconfirmed">未确认</option>
+                <option value="confirmed_unpaid">已确认待付款</option>
+                <option value="paid_unship">已付款待发货</option>
+                <option value="shipped">已发货</option>
+                <option value="completed">已完成</option>
+                <option value="refunded">已退款</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </div>
+            <div class="sr-item">
+              <label>付款状态</label>
+              <select id="q_pay_status">
+                <option value="">请选择...</option>
+                <option>未付款</option>
+                <option>已付款</option>
+                <option>已退款</option>
+                <option>部分退款</option>
+              </select>
+            </div>
+            <div class="sr-item">
+              <label>发货状态</label>
+              <select id="q_ship_status">
+                <option value="">请选择...</option>
+                <option>未发货</option>
+                <option>已发货</option>
+                <option>已完成</option>
+                <option>部分发货</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== 右列：收货/支付信息 ===== -->
+      <div class="form-col">
+
+        <div class="form-row">
+          <label>收货人</label>
+          <input type="text" id="q_receiver" placeholder="收货人姓名">
+        </div>
+
+        <div class="form-row">
+          <label>邮编</label>
+          <input type="text" id="q_zipcode" placeholder="邮政编码">
+        </div>
+
+        <div class="form-row">
+          <label>手机</label>
+          <input type="text" id="q_mobile" placeholder="手机号码">
+        </div>
+
+        <div class="form-row">
+          <label>支付方式</label>
+          <select id="q_pay_method">
+            <option value="">请选择...</option>
+            <option>微信支付</option>
+            <option>支付宝</option>
+            <option>银联</option>
+            <option>货到付款</option>
+            <option>PayPal</option>
+          </select>
+        </div>
+
+        <!-- 右侧剩余占位 -->
+
+      </div>
+
+    </div>
+
+    <!-- 操作按钮 -->
+    <div class="actions">
+      <button class="btn btn-primary" onclick="Page.doSearch()">🔍 搜索</button>
+      <button class="btn" onclick="Page.doReset()">↺ 重置</button>
+    </div>
+
+  </div>
+
+  <!-- 搜索结果 -->
+  <div id="search-output">
+    <div class="result-area">
+      <div class="icon">🔎</div>
+      <div>请设置查询条件后点击「搜索」</div>
+      <div class="tip" style="margin-top:8px">可按 <b>订单号 / 购买人 / 收货人 / 下单时间 / 订单状态</b> 等条件组合查询，或在订单号框中输入任意关键词做全字段模糊搜索</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 页脚 -->
+<div class="footer">
+  <div class="perf">共执行 5 个查询，用时 0.016586 秒，Gzip 已用，内存占用 0.655 MB</div>
+  <div>版权所有 © 2005-2026</div>
+</div>
+
+<script>
+// ==================== 国家列表（英文国名，按参考图顺序 + 常见国家） ====================
+var COUNTRIES = [
+  "Afghanistan","Albania","Algeria","American Samoa","Andorra","Angola","Anguilla",
+  "Antarctica","Antigua and Barbuda","Argentina","Armenia","Aruba","Australia","Austria",
+  "Azerbaijan","Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize",
+  "Benin","Bermuda","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil",
+  "British Virgin Islands","Brunei","Bulgaria","Burkina Faso","Burundi","Cambodia",
+  "Cameroon","Canada","Cape Verde","Cayman Islands","Central African Republic","Chad",
+  "Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba",
+  "Cyprus","Czech Republic","Denmark","Djibouti","Dominica","Dominican Republic",
+  "East Timor","Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia",
+  "Ethiopia","Falkland Islands","Faroe Islands","Fiji","Finland","France","French Guiana",
+  "Gabon","Gambia","Georgia","Germany","Ghana","Gibraltar","Greece","Grenada",
+  "Guadeloupe","Guam","Guatemala","Guinea","Guinea-Bissau","Guyana","Haiti","Honduras",
+  "Hong Kong","Hungary","Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel",
+  "Italy","Ivory Coast","Jamaica","Japan","Jordan","Kazakhstan","Kenya","Kiribati",
+  "Kuwait","Kyrgyzstan","Laos","Latvia","Lebanon","Lesotho","Liberia","Libya",
+  "Liechtenstein","Lithuania","Luxembourg","Macau","Macedonia","Madagascar","Malawi",
+  "Malaysia","Maldives","Mali","Malta","Marshall Islands","Martinique","Mauritania",
+  "Mauritius","Mayotte","Mexico","Micronesia","Moldova","Monaco","Mongolia","Montserrat",
+  "Morocco","Mozambique","Myanmar","Namibia","Nauru","Nepal","Netherlands","Netherlands Antilles",
+  "New Caledonia","New Zealand","Nicaragua","Niger","Nigeria","Niue","Norfolk Island","Norway",
+  "Oman","Pakistan","Palau","Panama","Papua New Guinea","Paraguay","Peru","Philippines",
+  "Pitcairn","Poland","Portugal","Puerto Rico","Qatar","Reunion","Romania","Russia",
+  "Rwanda","Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal",
+  "Serbia and Montenegro","Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia",
+  "Solomon Islands","Somalia","South Africa","South Korea","Spain","Sri Lanka","St. Helena",
+  "St. Kitts and Nevis","St. Lucia","St. Pierre and Miquelon","St. Vincent and the Grenadines",
+  "Sudan","Suriname","Svalbard and Jan Mayen Islands","Swaziland","Sweden","Switzerland",
+  "Syria","Taiwan","Tajikistan","Tanzania","Thailand","Togo","Tonga","Trinidad and Tobago",
+  "Tunisia","Turkey","Turkmenistan","Turks and Caicos Islands","Tuvalu","Uganda","Ukraine",
+  "United Arab Emirates","United Kingdom","United States","United States Minor Outlying Islands",
+  "Uruguay","Uzbekistan","Vanuatu","Vatican City","Venezuela","Vietnam","Virgin Islands",
+  "Wallis and Futuna Islands","Western Sahara","Yemen","Yugoslavia","Zambia","Zimbabwe"
+];
+
+// ==================== 国家下拉初始化 ====================
+function initCountry(){
+  var sel = document.getElementById('q_country');
+  if(!sel) return;
+  var html = '<option value="">请选择...</option>';
+  COUNTRIES.forEach(function(c){ html += '<option>' + c + '</option>'; });
+  sel.innerHTML = html;
+}
+
+// ==================== 辅助函数（同 orders.html） ====================
+function Famt(v){ var n = parseFloat(v||0); return n.toFixed(2); }
+function ForderStatus(r){
+  var cf = r.confirm_status || '';
+  var pd = r.pay_status || '';
+  var sp = r.ship_status || '';
+  var cancelled = cf === '已取消';
+  var cls_cf = cancelled ? 'cancelled' : (cf === '未确认' ? 'cf' : '');
+  var cls_pd = cancelled ? 'cancelled' : (pd === '未付款' ? 'pd' : '');
+  var cls_sp = cancelled ? 'cancelled' : '';
+  return '<div class="order-status">'
+    + '<span class="st ' + cls_cf + '">' + cf + '</span>'
+    + '<span class="st ' + cls_pd + '">' + pd + '</span>'
+    + '<span class="st ' + cls_sp + '">' + sp + '</span>'
+    + '</div>';
+}
+function Freceiver(r){
+  var name = r.receiver || '';
+  var tel = r.tel ? 'TEL:' + r.tel : '';
+  var addr = r.address || '';
+  return '<div class="receiver-cell">'
+    + '<div class="name-tel"><b>' + name + '</b><i>' + (tel || '') + '</i></div>'
+    + (addr ? '<div class="addr">' + addr + '</div>' : '')
+    + '</div>';
+}
+
+// ==================== 页面对象 ====================
+var Page = {
+  // 分页状态
+  _results: [],
+  _page: 1,
+  _pageSize: 15,
+
+  // 渲染搜索结果（完整订单列表界面）
+  renderOrders: function(orders, total){
+    var output = document.getElementById('search-output');
+    if(!orders || orders.length === 0){
+      output.innerHTML = '<div class="result-area"><div class="icon">📭</div><div>没有找到匹配的订单，试试调整查询条件</div></div>';
+      return;
+    }
+    Page._results = orders;
+    Page._page = 1;
+    Page._renderPage();
+  },
+
+  // 渲染当前页
+  _renderPage: function(){
+    var list = Page._results;
+    var ps = Page._pageSize;
+    var cur = Page._page;
+    var totalPages = Math.max(1, Math.ceil(list.length / ps));
+    if(cur > totalPages) cur = totalPages;
+    var st = (cur - 1) * ps;
+    var rs = list.slice(st, st + ps);
+
+    var h = '<div class="table-wrap"><table class="list-table"><thead><tr>'
+      + '<th class="col-ck"><input type="checkbox" id="ckall_q" onchange="Page._toggleAll(this)"></th>'
+      + '<th class="col-no">订单号</th>'
+      + '<th class="col-time">下单时间</th>'
+      + '<th>收货人</th>'
+      + '<th class="col-amount">总金额</th>'
+      + '<th class="col-payable">应付金额</th>'
+      + '<th class="col-cur">货币类型</th>'
+      + '<th class="col-curtotal">选择货币后总额</th>'
+      + '<th class="col-status">订单状态</th>'
+      + '<th class="col-op">操作</th>'
+      + '</tr></thead><tbody>';
+
+    rs.forEach(function(r){
+      h += '<tr>'
+        + '<td class="col-ck"><input type="checkbox" class="rc_q" value="' + (r.id || '') + '"></td>'
+        + '<td class="col-no"><a style="cursor:pointer" onclick="Page.viewOrder(\'' + (r.order_no || '') + '\')">' + (r.order_no || '-') + '</a></td>'
+        + '<td class="col-time">' + (r.order_date || '') + ' ' + (r.order_clock || '') + '</td>'
+        + '<td>' + Freceiver(r) + '</td>'
+        + '<td class="col-amount amount"><b>' + Famt(r.total_amount) + '</b> ' + (r.currency || 'CNY') + '</td>'
+        + '<td class="col-payable amount"><b>' + Famt(r.payable_amount) + '</b> ' + (r.currency || 'CNY') + '</td>'
+        + '<td class="col-cur">' + (r.currency || 'CNY') + '</td>'
+        + '<td class="col-curtotal amount"><b>' + Famt(r.currency_total) + '</b></td>'
+        + '<td>' + ForderStatus(r) + '</td>'
+        + '<td class="col-op"><a onclick="Page.viewOrder(\'' + (r.order_no || '') + '\')">查看</a></td>'
+        + '</tr>';
+    });
+    h += '</tbody></table></div>';
+
+    // 批量操作栏
+    h += '<div class="batch-bar">'
+      + '<button class="btn-batch" onclick="Page.batchAction(\'confirm\')">确认</button>'
+      + '<button class="btn-batch" onclick="Page.batchAction(\'invalid\')">无效</button>'
+      + '<button class="btn-batch" onclick="Page.batchAction(\'cancel\')">取消</button>'
+      + '<button class="btn-batch" onclick="Page.batchAction(\'remove\')">移除</button>'
+      + '<button class="btn-batch blue" onclick="Page.batchAction(\'print\')">打印订单</button>'
+      + '<button class="btn-batch blue" onclick="Page.batchAction(\'export\')">导出订单</button>'
+      + '</div>';
+
+    // 分页栏
+    h += '<div class="pagination-bar">'
+      + '<div class="pg-info">总计 <b>' + list.length + '</b> 个记录分为 <b>' + totalPages + '</b> 页当前第 <b>' + cur + '</b> 页，每页 <select id="ps_q" onchange="Page._pageSize=parseInt(this.value);Page._page=1;Page._renderPage()">'
+      + '<option value="10"' + (ps===10?' selected':'') + '>10</option>'
+      + '<option value="15"' + (ps===15?' selected':'') + '>15</option>'
+      + '<option value="20"' + (ps===20?' selected':'') + '>20</option>'
+      + '<option value="30"' + (ps===30?' selected':'') + '>30</option>'
+      + '</select></div>'
+      + '<div class="pg-btns">' + Page._pgBtns(cur, totalPages) + '</div>'
+      + '</div>';
+
+    document.getElementById('search-output').innerHTML = h;
+  },
+
+  _pgBtns: function(cur, total){
+    var h = '';
+    h += '<button class="pg-btn" onclick="Page._go(1)"' + (cur===1?' disabled':'') + '>第一页</button>';
+    h += '<button class="pg-btn" onclick="Page._go(' + (cur-1) + ')"' + (cur===1?' disabled':'') + '>上一页</button>';
+    var s = Math.max(1, cur-2), e = Math.min(total, cur+2);
+    if(s>1){ h += '<button class="pg-btn" onclick="Page._go(1)">1</button>'; if(s>2) h += '<button class="pg-btn" disabled>...</button>'; }
+    for(var i=s;i<=e;i++){ h += '<button class="pg-btn ' + (i===cur?'active':'') + '" onclick="Page._go(' + i + ')">' + i + '</button>'; }
+    if(e<total){ if(e<total-1) h += '<button class="pg-btn" disabled>...</button>'; h += '<button class="pg-btn" onclick="Page._go(' + total + ')">' + total + '</button>'; }
+    h += '<button class="pg-btn" onclick="Page._go(' + (cur+1) + ')"' + (cur===total?' disabled':'') + '>下一页</button>';
+    h += '<button class="pg-btn" onclick="Page._go(' + total + ')"' + (cur===total?' disabled':'') + '>最末页</button>';
+    return h;
+  },
+
+  _go: function(p){ Page._page = p; Page._renderPage(); },
+  _toggleAll: function(el){ document.querySelectorAll('.rc_q').forEach(function(cb){ cb.checked = el.checked; }); },
+
+  // 批量操作
+  batchAction: function(type){
+    var ids = [];
+    document.querySelectorAll('.rc_q:checked').forEach(function(cb){ ids.push(cb.value); });
+    if(ids.length === 0){ alert('请先选择要操作的订单'); return; }
+    var map = {confirm:'确认',invalid:'无效',cancel:'取消',remove:'移除',print:'打印',export:'导出'};
+    alert('已选 ' + ids.length + ' 个订单，执行「' + map[type] + '」（演示环境）');
+  },
+
+  // 查看订单详情
+  viewOrder: function(orderNo){
+    alert('订单 ' + orderNo + ' 的详情功能可在订单列表页查看。');
+  },
+
+  // 搜索：跳转到订单列表页并带上筛选条件
+  doSearch: function(){
+    function g(id){ return (document.getElementById(id).value || '').trim(); }
+    var params = [];
+    function add(k,v){ if(v) params.push(encodeURIComponent(k)+'='+encodeURIComponent(v)); }
+
+    var order_no = g('q_order_no');
+    var email = g('q_email');
+    var buyer = g('q_buyer');
+    var receiver = g('q_receiver');
+    var address = g('q_address');
+    var tel = g('q_tel');
+    var mobile = g('q_mobile');
+    var zip = g('q_zipcode');
+    var ship = g('q_shipping');
+    var pay = g('q_pay_method');
+    var status_o = g('q_order_status');
+    var status_p = g('q_pay_status');
+    var status_s = g('q_ship_status');
+    var time_from = g('q_time_from');
+    var time_to = g('q_time_to');
+    var country = g('q_country');
+
+    // 订单号框：如果没填其他字段 → 作为全字段模糊关键词 q=
+    var hasOther = email || buyer || receiver || address || tel || mobile || zip
+      || ship || pay || status_o || status_p || status_s || time_from || time_to || country;
+
+    if(order_no && !hasOther){
+      params.push('q=' + encodeURIComponent(order_no));
+    } else {
+      add('order_no', order_no);
+      add('email', email);
+      add('buyer', buyer);
+      add('receiver', receiver);
+      add('address', address);
+      add('tel', tel);
+      add('mobile', mobile);
+      add('zipcode', zip);
+      add('shipping', ship);
+      add('pay_method', pay);
+      add('order_status', status_o);
+      add('pay_status', status_p);
+      add('ship_status', status_s);
+      add('time_from', time_from);
+      add('time_to', time_to);
+      add('country', country);
+    }
+
+    // 跳转订单列表页
+    var qs = params.length ? 'orders.html?' + params.join('&') : 'orders.html';
+    window.location.href = qs;
+  },
+
+  // 重置
+  doReset: function(){
+    var ids = ['q_order_no','q_email','q_buyer','q_address','q_tel','q_receiver','q_zipcode','q_mobile',
+               'q_shipping','q_pay_method','q_order_status','q_pay_status','q_ship_status',
+               'q_time_from','q_time_to','q_time_preset','q_country'];
+    ids.forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; });
+
+    document.getElementById('search-output').innerHTML =
+      '<div class="result-area"><div class="icon">🔎</div><div>条件已重置，请重新设置查询条件</div></div>';
+  }
+};
+
+// ==================== 启动 ====================
+document.addEventListener('DOMContentLoaded', function(){
+  initCountry();
+
+  // Enter 搜索
+  document.querySelectorAll('.form-row input[type=text],.form-row input[type=date]').forEach(function(el){
+    el.addEventListener('keydown', function(e){ if(e.key === 'Enter') Page.doSearch(); });
+  });
+
+  // 时间预设自动填充日期
+  document.getElementById('q_time_preset').addEventListener('change', function(){
+    var now = new Date();
+    var from = new Date();
+    var fmt = function(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+    switch(this.value){
+      case 'today': from = now; break;
+      case 'yesterday': from.setDate(now.getDate()-1); now = from; break;
+      case '7days': from.setDate(now.getDate()-7); break;
+      case '30days': from.setDate(now.getDate()-30); break;
+      case 'thismonth': from = new Date(now.getFullYear(), now.getMonth(), 1); break;
+      case 'lastmonth': from = new Date(now.getFullYear(), now.getMonth()-1, 1); now = new Date(now.getFullYear(), now.getMonth(), 0); break;
+    }
+    document.getElementById('q_time_from').value = fmt(from);
+    document.getElementById('q_time_to').value = fmt(now);
+  });
+});
+</script>
+</body>
+</html>
