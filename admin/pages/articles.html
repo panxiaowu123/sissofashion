@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>文章管理 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.btn-d{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-d:hover{background:#c0392b;color:#fff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.sb{padding:8px 18px;border-bottom:1px solid #f0f0f0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff}
+.sb label{color:#888;font-size:12px}
+.sb select,.sb input{border:1px solid #ddd;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
+.sb input[type=text]{width:180px}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}
+.t.ok{background:#27ae60}
+.t.info{background:#41A5E1}
+.sb2{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px}
+.sb2.pending{background:#fff3e0;color:#e67e22}
+.sb2.processing{background:#e3f2fd;color:#2980b9}
+.sb2.completed{background:#e8f5e9;color:#27ae60}
+.sb2.refund{background:#ffebee;color:#c0392b}
+.sb2.cancelled{background:#f5f5f5;color:#999}
+.sb2.normal{background:#e8f5e9;color:#27ae60}
+.sb2.frozen{background:#ffebee;color:#c0392b}
+.sb2.on{background:#e8f5e9;color:#27ae60}
+.sb2.off{background:#f5f5f5;color:#999}
+.modal-m{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-m.show{display:flex}
+.modal-b{background:#fff;border-radius:6px;width:620px;max-width:92vw;max-height:85vh;overflow-y:auto;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.modal-h{padding:14px 20px;border-bottom:1px solid #eee;font-size:14px;font-weight:bold;color:#2c3e50;display:flex;justify-content:space-between;align-items:center}
+.modal-h .close{cursor:pointer;color:#999;font-size:18px;border:none;background:none}
+.modal-c{padding:20px}
+.modal-c .row{margin-bottom:14px;display:flex;align-items:flex-start}
+.modal-c label{width:80px;color:#666;font-size:12px;text-align:right;padding-right:10px;flex-shrink:0;padding-top:6px}
+.modal-c input,.modal-c textarea,.modal-c select{flex:1;border:1px solid #ddd;border-radius:3px;padding:6px 10px;font-size:12px;font-family:inherit}
+.modal-c textarea{height:120px;resize:vertical}
+.modal-f{padding:12px 20px;border-top:1px solid #eee;text-align:right;display:flex;gap:8px;justify-content:flex-end}
+.modal-f .btn{padding:6px 18px}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>📄</i> 文章管理 <small>资讯/帮助文章</small></h2>
+  <div class="tb"><button class="btn btn-p" onclick="Page.add()">+ 写文章</button></div>
+</div>
+<div class="sb">
+  <label>关键字</label>
+  <input type="text" id="kw" placeholder="搜索...">
+  <button class="btn btn-p" onclick="Page.rd()">🔍 搜索</button>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:40px"><input type="checkbox" id="ckall"></th><th style="width:50px">ID</th><th>标题</th><th style="width:100px">分类</th><th style="width:80px">作者</th><th style="width:70px">浏览</th><th style="width:100px">发布时间</th><th style="width:70px">启用</th><th style="width:160px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="9">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg" id="pg"></div>
+</div>
+<div class="t" id="toast"></div>
+
+<!-- 文章编辑弹窗 -->
+<div class="modal-m" id="article-modal">
+  <div class="modal-b">
+    <div class="modal-h"><span id="article-modal-title">新建文章</span><button class="close" onclick="Page.closeModal()">×</button></div>
+    <div class="modal-c">
+      <input type="hidden" id="af-id">
+      <div class="row"><label>标题</label><input type="text" id="af-title" placeholder="文章标题"></div>
+      <div class="row"><label>分类</label><select id="af-category"><option value="帮助">帮助</option><option value="资讯">资讯</option><option value="公告">公告</option></select></div>
+      <div class="row"><label>作者</label><input type="text" id="af-author" value="管理员"></div>
+      <div class="row"><label>关键词</label><input type="text" id="af-keywords" placeholder="SEO 关键词"></div>
+      <div class="row"><label>内容</label><textarea id="af-content" placeholder="文章正文（支持 HTML 标签）"></textarea></div>
+      <div class="row"><label>启用</label><label><input type="checkbox" id="af-enabled" checked> 发布</label></div>
+    </div>
+    <div class="modal-f"><button class="btn" onclick="Page.closeModal()">取消</button><button class="btn btn-p" onclick="Page.save()">确定</button></div>
+  </div>
+</div>
+
+<script>
+// === 通用格式化函数 ===
+function Fprice(v){ return (v==null||v==='-')?'-':'<span style="color:#e74c3c;font-weight:bold">¥'+v+'</span>' }
+function Fthumb(v){ return v?'<img src="'+v+'" style="width:40px;height:40px;object-fit:cover;border:1px solid #eee;border-radius:3px;background:#f5f5f5">':'<span style="color:#ccc">无图</span>' }
+function Fenabled(v){ var s=v?'on':'off';var t=v?'启用':'禁用';return '<span class="sb2 '+s+'">'+t+'</span>' }
+function Fstatus(v){ var m={pending:'待发货',processing:'处理中',completed:'已完成',refund:'退款中',cancelled:'已取消',normal:'正常',frozen:'已冻结'};var c=['pending','processing','completed','refund','cancelled','normal','frozen'].indexOf(v)>=0?v:'pending';return '<span class="sb2 '+c+'">'+(m[v]||v)+'</span>' }
+function Flevel(v){ var c={'普通会员':'#95a5a6','黄金会员':'#f39c12','VIP会员':'#41A5E1','钻石会员':'#9b59b6'};return '<span style="color:'+(c[v]||'#666')+';font-weight:bold">'+v+'</span>' }
+function Fpos(v){ var m={1:'首页主Banner',2:'首页侧边Banner',3:'商品页Banner',4:'分类页Banner'};return m[v]||'位置'+v }
+function Ftype(v,m){ return m[v]||v }
+
+var Page={
+  api: '/api/articles',
+  data:[], p:1, ps:15,
+  load:function(){
+    var self=this;
+    fetch(this.api).then(function(r){return r.json()}).then(function(d){
+      self.data=d.data||[];self.rd();
+    }).catch(function(){self.ts('加载失败','err')});
+  },
+  rd:function(){
+    var kw=(document.getElementById('kw').value||'').toLowerCase();
+    var list=this.data;
+    if(kw){
+      list=this.data.filter(function(r){
+        for(var k in r){
+          if(String(r[k]).toLowerCase().indexOf(kw)>=0)return true;
+        }
+        return false;
+      });
+    }
+    var st=(this.p-1)*this.ps;
+    var rs=list.slice(st,st+this.ps);
+    var tb=document.getElementById('tbody');
+    var self=this;
+    if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="9">暂无数据</td></tr>'}
+    else{
+      var h='';
+      for(var i=0;i<rs.length;i++){
+        var r=rs[i];h+='<tr>';
+        h+='<td><input type="checkbox" class="rc" value="'+(r.id||'')+'"></td>';
+    h+='<td>'+(r['id']==null||r['id']===''?'-':r['id'])+'</td>';
+    h+='<td>'+(r['title']==null||r['title']===''?'-':r['title'])+'</td>';
+    h+='<td>'+(r['category']==null||r['category']===''?'-':r['category'])+'</td>';
+    h+='<td>'+(r['author']==null||r['author']===''?'-':r['author'])+'</td>';
+    h+='<td>'+(r['views']==null||r['views']===''?'-':r['views'])+'</td>';
+    h+='<td>'+(r['publish_time']==null||r['publish_time']===''?'-':r['publish_time'])+'</td>';
+    h+='<td>'+(Fenabled(r['enabled']))+'</td>';
+
+        h+='<td>'+self.actHtml(r)+'</td></tr>';
+      }
+      tb.innerHTML=h;
+    }
+    var t=list.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+    document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+    var pgh='';
+    for(var j=1;j<=pg;j++){
+      pgh+='<button class="pb '+(j===this.p?'a':'')+'" onclick="Page.go('+j+')">'+j+'</button>';
+    }
+    document.getElementById('pg').innerHTML=pgh;
+  },
+  go:function(n){this.p=n;this.rd()},
+  actHtml:function(r){
+    return '<button class="bl" onclick="Page.ed('+(r.id||0)+')">编辑</button><span style="color:#ddd">|</span><button class="bl d" onclick="Page.dl('+(r.id||0)+')">删除</button>';
+  },
+  ed:function(id){
+    var r=this.data.find(function(x){return Number(x.id)===Number(id)});
+    if(!r){this.ts('未找到该记录','err');return}
+    document.getElementById('article-modal-title').textContent='编辑文章 #'+id;
+    document.getElementById('af-id').value=r.id;
+    document.getElementById('af-title').value=r.title||'';
+    document.getElementById('af-category').value=r.category||'帮助';
+    document.getElementById('af-author').value=r.author||'管理员';
+    document.getElementById('af-keywords').value=r.keywords||'';
+    document.getElementById('af-content').value=r.content||'';
+    document.getElementById('af-enabled').checked=r.enabled!==false;
+    document.getElementById('article-modal').classList.add('show');
+  },
+  add:function(){
+    document.getElementById('article-modal-title').textContent='新建文章';
+    document.getElementById('af-id').value='';
+    document.getElementById('af-title').value='';
+    document.getElementById('af-category').value='帮助';
+    document.getElementById('af-author').value='管理员';
+    document.getElementById('af-keywords').value='';
+    document.getElementById('af-content').value='';
+    document.getElementById('af-enabled').checked=true;
+    document.getElementById('article-modal').classList.add('show');
+  },
+  closeModal:function(){document.getElementById('article-modal').classList.remove('show')},
+  save:function(){
+    var id=document.getElementById('af-id').value;
+    var title=document.getElementById('af-title').value.trim();
+    if(!title){this.ts('标题不能为空','err');return}
+    var body={
+      title:title,
+      category:document.getElementById('af-category').value,
+      author:document.getElementById('af-author').value.trim(),
+      keywords:document.getElementById('af-keywords').value.trim(),
+      content:document.getElementById('af-content').value,
+      enabled:document.getElementById('af-enabled').checked
+    };
+    var action=id?'update':'add';
+    if(id)body.id=Number(id);
+    var self=this;
+    fetch(this.api.replace(/\/$/,'')+'/'+action,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    }).then(function(r){return r.json()}).then(function(d){
+      if(d.code===0){self.ts(id?'已更新':'已添加','ok');self.closeModal();self.load()}
+      else{self.ts(d.msg||'保存失败','err')}
+    }).catch(function(){self.ts('网络错误','err')});
+  },
+  dl:function(id){
+    if(!confirm('确认删除 ID='+id+'?'))return;
+    var url=this.api.replace(/\/$/,'')+'/delete';
+    var self=this;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){self.ts('已删除','ok');self.load()}else{self.ts(d.msg||'删除失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+document.getElementById('ckall').addEventListener('change',function(){
+  document.querySelectorAll('.rc').forEach(function(c){c.checked=this.checked}.bind(this));
+});
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+
+</script>
+</body>
+</html>
