@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>收件箱管理 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:0;max-width:680px;margin:0 auto}
+.ec-group{padding:16px 28px;border-bottom:1px solid #f0f0f0}
+.ec-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ec-row:last-child{margin-bottom:0}
+.ec-row label.ec-lbl{width:150px;text-align:right;padding-top:0;color:#555;font-size:12px;flex-shrink:0}
+.ec-row .ec-fld{flex:1;min-width:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ec-row input[type=text],.ec-row input[type=email]{border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;background:#fff;color:#333;width:320px}
+.ec-row textarea{border:1px solid #c9d4df;border-radius:2px;padding:5px 8px;font-size:12px;font-family:inherit;background:#fff;color:#333;width:320px;min-height:60px;resize:vertical}
+.ec-section-title{font-size:13px;font-weight:bold;color:#2c3e50;margin:0 0 12px 0;padding-bottom:8px;border-bottom:1px solid #e8edf2;display:flex;align-items:center;gap:6px}
+.ec-section-title i{font-style:normal;font-size:15px}
+.ec-hint{color:#aaa;font-size:11px;margin-top:3px;margin-left:162px}
+.ec-ft{padding:14px 28px;background:#fafbfc;border-top:1px solid #eee;display:flex;gap:10px;justify-content:center;border-radius:0 0 4px 4px}
+.btn{padding:6px 28px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;font-family:inherit}
+.btn:hover{border-color:#e74c3c;color:#e74c3c}
+.btn-p{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-p:hover{background:#c0392b;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>📥</i> 收件箱管理</h2>
+</div>
+
+<div class="tw">
+  <!-- 订单管理 -->
+  <div class="ec-group">
+    <div class="ec-section-title"><i>📋</i> 订单管理</div>
+    <div class="ec-row">
+      <label class="ec-lbl">收件邮箱：</label>
+      <div class="ec-fld">
+        <input type="email" id="mail_order" placeholder="请输入接收订单通知的邮箱地址">
+      </div>
+    </div>
+    <div class="ec-hint">订单新下单、付款、发货、退款等状态变更时的通知收件人（多个邮箱用逗号分隔）</div>
+  </div>
+
+  <!-- 会员管理 -->
+  <div class="ec-group" style="border-bottom:none">
+    <div class="ec-section-title"><i>👥</i> 会员管理</div>
+    <div class="ec-row">
+      <label class="ec-lbl">收件邮箱：</label>
+      <div class="ec-fld">
+        <input type="email" id="mail_member" placeholder="请输入接收会员通知的邮箱地址">
+      </div>
+    </div>
+    <div class="ec-hint">会员注册、充值、积分变动、等级升级等事件的通知收件人（多个邮箱用逗号分隔）</div>
+  </div>
+
+  <div class="ec-ft">
+    <button class="btn btn-p" onclick="Page.save()">确定</button>
+    <button class="btn btn-w" onclick="Page.reset()">重置</button>
+  </div>
+</div>
+
+<div class="t" id="toast"></div>
+<script>
+var Page={
+  save:function(){
+    var o=document.getElementById('mail_order').value.trim();
+    var m=document.getElementById('mail_member').value.trim();
+    localStorage.setItem('sisso_mail_order',o);
+    localStorage.setItem('sisso_mail_member',m);
+    this.ts('收件箱管理设置已保存','ok');
+  },
+  reset:function(){
+    document.getElementById('mail_order').value='';
+    document.getElementById('mail_member').value='';
+    localStorage.removeItem('sisso_mail_order');
+    localStorage.removeItem('sisso_mail_member');
+    this.ts('已重置','ok');
+  },
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)},
+  init:function(){
+    document.getElementById('mail_order').value=localStorage.getItem('sisso_mail_order')||'';
+    document.getElementById('mail_member').value=localStorage.getItem('sisso_mail_member')||'';
+  }
+};
+Page.init();
+</script>
+</body>
+</html>
