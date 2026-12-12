@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>管理中心 - 添加分类</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 12px "Microsoft Yahei", Arial, sans-serif; color: #333; background: #f5f6f8; }
+
+.page-bar { background: #fff; padding: 12px 20px; border-bottom: 1px solid #eaeaea; display: flex; justify-content: space-between; align-items: center; }
+.page-bar h3 { font-size: 14px; color: #2c3e50; }
+.btn { display: inline-block; padding: 5px 16px; border: 1px solid #ddd; background: #fff; color: #555; border-radius: 2px; cursor: pointer; font-size: 12px; text-decoration: none; font-family: inherit; }
+.btn:hover { border-color: #41A5E1; color: #41A5E1; }
+.btn-primary { background: #41A5E1; border-color: #41A5E1; color: #fff; }
+.btn-primary:hover { background: #3498db; color: #fff; border-color: #3498db; }
+.btn-danger { background: #e74c3c; border-color: #e74c3c; color: #fff; }
+.btn-danger:hover { background: #c0392b; color: #fff; }
+.btn-sm { padding: 2px 10px; font-size: 11px; }
+
+.form-wrap { padding: 20px; display: flex; justify-content: center; }
+.form-card { background: #fff; border-radius: 2px; width: 720px; padding: 25px 40px; }
+
+.form-row { display: flex; align-items: flex-start; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px dashed #eee; }
+.form-row:last-child { border-bottom: none; }
+.form-label { width: 110px; text-align: right; padding-right: 15px; font-size: 12px; color: #555; line-height: 28px; flex-shrink: 0; }
+.form-label .req { color: #e74c3c; margin-left: 2px; }
+.form-control { flex: 1; min-width: 0; }
+
+.form-control input[type=text],
+.form-control input[type=number],
+.form-control select {
+  border: 1px solid #dcdfe6; border-radius: 2px; padding: 6px 10px; font-size: 12px;
+  font-family: inherit; width: 280px; outline: none;
+}
+.form-control input:focus, .form-control select:focus { border-color: #41A5E1; }
+.form-control textarea { border: 1px solid #dcdfe6; border-radius: 2px; padding: 8px; font-size: 12px; font-family: inherit; width: 100%; height: 80px; outline: none; resize: vertical; }
+.form-control textarea:focus { border-color: #41A5E1; }
+.form-control input.short { width: 120px; }
+
+.checkbox-item { display: inline-flex; align-items: center; margin-right: 20px; cursor: pointer; font-size: 12px; color: #555; }
+.checkbox-item input[type=checkbox], .checkbox-item input[type=radio] { margin-right: 4px; cursor: pointer; }
+
+.help-text { color: #999; font-size: 11px; margin-top: 4px; }
+
+.upload-area { display: flex; align-items: center; gap: 12px; }
+.upload-preview { width: 80px; height: 80px; border: 1px dashed #dcdfe6; border-radius: 2px; display: flex; align-items: center; justify-content: center; background: #fafafa; color: #bbb; font-size: 11px; overflow: hidden; }
+.upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+.footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 20px; border-top: 1px solid #eaeaea; text-align: center; z-index: 100; }
+body { padding-bottom: 50px; }
+
+.toast { position: fixed; top: 50px; left: 50%; transform: translateX(-50%); padding: 12px 30px; border-radius: 3px; color: #fff; font-size: 13px; z-index: 9999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.toast.show { display: block; }
+.toast.ok { background: #27ae60; }
+.toast.err { background: #e74c3c; }
+</style>
+</head>
+<body>
+
+<div class="page-bar">
+  <h3>管理中心 - <span id="pageTitle">添加分类</span></h3>
+  <a href="categories.html" class="btn">分类列表</a>
+</div>
+
+<div class="form-wrap">
+<form class="form-card" onsubmit="Form.submit(event)">
+
+  <div class="form-row">
+    <div class="form-label">中文分类名称<span class="req">*</span></div>
+    <div class="form-control"><input type="text" id="fCnName" required></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">分类类型</div>
+    <div class="form-control">
+      <label class="checkbox-item"><input type="radio" name="fType" value="entity" checked onchange="Form.toggleType()"> 实体分类（可放商品）</label>
+      <label class="checkbox-item"><input type="radio" name="fType" value="virtual" onchange="Form.toggleType()"> 虚拟父分类（只有子分类）</label>
+      <div class="help-text" id="typeHelp">虚拟父分类没有自己的页面，只作为商品分类的分组标题显示在导航和侧边栏</div>
+    </div>
+  </div>
+
+  <div id="entityFields">
+
+  <div class="form-row">
+    <div class="form-label">英文分类名称</div>
+    <div class="form-control"><input type="text" id="fEnName"></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">日文分类名称</div>
+    <div class="form-control"><input type="text" id="fJaName"></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">上级分类</div>
+    <div class="form-control">
+      <select id="fParent" style="width:200px;">
+        <option value="">顶级分类</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">数量单位</div>
+    <div class="form-control"><input type="text" id="fUnit" class="short" placeholder="件/个/套"></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">排序</div>
+    <div class="form-control"><input type="number" id="fSort" class="short" value="50"></div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">是否显示</div>
+    <div class="form-control">
+      <label class="checkbox-item"><input type="radio" name="fShow" value="1" checked> 是</label>
+      <label class="checkbox-item"><input type="radio" name="fShow" value="0"> 否</label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">是否显示在导航栏</div>
+    <div class="form-control">
+      <label class="checkbox-item"><input type="radio" name="fNav" value="1" checked> 是</label>
+      <label class="checkbox-item"><input type="radio" name="fNav" value="0"> 否</label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">设为首页推荐</div>
+    <div class="form-control">
+      <label class="checkbox-item"><input type="checkbox" id="fBest"> 精品</label>
+      <label class="checkbox-item"><input type="checkbox" id="fNew"> 最新</label>
+      <label class="checkbox-item"><input type="checkbox" id="fHot"> 热门</label>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">分类图片</div>
+    <div class="form-control">
+      <div class="upload-area">
+        <div class="upload-preview" id="imgPreview">未选择</div>
+        <label class="btn" style="cursor:pointer;">
+          选择文件
+          <input type="file" accept="image/*" onchange="Upload.preview(this)" style="display:none;">
+        </label>
+        <button type="button" class="btn" onclick="Upload.clear()">×</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-label">关键字</div>
+    <div class="form-control"><input type="text" id="fKeywords" style="width:400px;" placeholder="用空格分隔"></div>
+  </div>
+
+  <div class="form-row" style="flex-direction:column; align-items:stretch;">
+    <div class="form-label" style="text-align:left; padding:0 0 8px 0;">分类描述</div>
+    <div class="form-control"><textarea id="fDesc"></textarea></div>
+  </div>
+
+  </div><!-- /entityFields -->
+
+  <div style="text-align:center; margin-top:30px;">
+    <button type="submit" class="btn btn-primary" style="padding:7px 35px; font-size:13px;">确定</button>
+    <button type="button" class="btn" style="padding:7px 35px; font-size:13px;" onclick="Form.reset()">重置</button>
+    <a href="categories.html" class="btn" style="padding:7px 35px; font-size:13px;">取消</a>
+  </div>
+
+</form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '../../../api';
+const params = new URLSearchParams(location.search);
+const editId = params.get('id');
+const isEdit = !!editId;
+
+document.getElementById('pageTitle').textContent = isEdit ? '编辑分类' : '添加分类';
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'ok');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// 加载分类填充上级下拉
+fetch(`${API}/categories`).then(r => r.json()).then(data => {
+  if (data.data) {
+    const sel = document.getElementById('fParent');
+    // 简化处理：只显示有子分类的虚拟父分类 + 顶级实体分类作为父级选项
+    data.data.forEach(c => {
+      if (c.name === 'SISSOFASHION') return;
+      if (!c.virtual && (!c.children || c.children.length === 0)) return; // 实体叶子分类不能当父级
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+  }
+}).catch(()=>{});
+
+// 编辑模式加载数据
+if (isEdit) {
+  fetch(`${API}/categories`).then(r => r.json()).then(data => {
+    const cat = (data.data || []).find(c => c.id == editId);
+    if (cat) {
+      document.getElementById('fCnName').value = cat.name;
+      // 从 title 里解析其他字段
+      document.title = '管理中心 - 编辑分类: ' + cat.name;
+    }
+  }).catch(()=>{});
+}
+
+const Upload = {
+  preview(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('imgPreview').innerHTML = `<img src="${e.target.result}">`;
+        document.getElementById('imgPreview').dataset.dataurl = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  },
+  clear() {
+    document.getElementById('imgPreview').innerHTML = '未选择';
+    delete document.getElementById('imgPreview').dataset.dataurl;
+  }
+};
+
+const Form = {
+  toggleType() {
+    const isVirtual = document.querySelector('input[name="fType"]:checked').value === 'virtual';
+    document.getElementById('entityFields').style.display = isVirtual ? 'none' : '';
+  },
+  submit(e) {
+    e.preventDefault();
+    const cn = document.getElementById('fCnName').value.trim();
+    if (!cn) return toast('请填写中文分类名称', 'err');
+
+    const isVirtual = document.querySelector('input[name="fType"]:checked').value === 'virtual';
+    const parent = document.getElementById('fParent').value;
+    
+    if (isVirtual) {
+      // 虚拟父分类：只需名称
+      fetch(`${API}/category/add`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name: cn, is_virtual: true })
+      }).then(r => r.json()).then(data => {
+        if (data.code === 0) {
+          toast('虚拟父分类已创建！', 'ok');
+          try { top.notifyCategoryChanged && top.notifyCategoryChanged(); } catch(e) {}
+          setTimeout(() => { location.href = 'categories.html'; }, 1500);
+        } else {
+          toast(data.msg || '操作失败', 'err');
+        }
+      }).catch(e => toast('网络错误: ' + e.message, 'err'));
+      return;
+    }
+
+    // === 实体分类 ===
+    const sort = parseInt(document.getElementById('fSort').value) || 50;
+    const fullName = parent ? `${cn}_${parent}_SISSOFASHION` : `${cn}_SISSOFASHION`;
+    const imageData = document.getElementById('imgPreview').dataset.dataurl || '';
+
+    const body = {
+      name: cn,
+      full_name: fullName,
+      parent,
+      sort,
+      show: document.querySelector('input[name="fShow"]:checked').value,
+      in_nav: document.querySelector('input[name="fNav"]:checked').value,
+      keywords: document.getElementById('fKeywords').value,
+      desc: document.getElementById('fDesc').value,
+      unit: document.getElementById('fUnit').value,
+      best: document.getElementById('fBest').checked,
+      is_new: document.getElementById('fNew').checked,
+      hot: document.getElementById('fHot').checked,
+      image: imageData,
+      is_edit: isEdit,
+      edit_id: editId ? parseInt(editId) : null
+    };
+
+    const url = isEdit ? `${API}/category/update` : `${API}/category/add`;
+    fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    }).then(r => r.json()).then(data => {
+      if (data.code === 0) {
+        toast(isEdit ? '分类已更新' : '分类已创建！', 'ok');
+        try { top.notifyCategoryChanged && top.notifyCategoryChanged(); } catch(e) {}
+        setTimeout(() => { location.href = 'categories.html'; }, 1500);
+      } else {
+        toast(data.msg || '操作失败', 'err');
+      }
+    }).catch(e => toast('网络错误: ' + e.message, 'err'));
+  },
+  reset() {
+    if (!confirm('确定重置？')) return;
+    document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(i => i.value = '');
+    document.querySelectorAll('input[type=checkbox]').forEach(c => c.checked = false);
+    document.getElementById('fSort').value = '50';
+    Upload.clear();
+  }
+};
+</script>
+</body>
+</html>
