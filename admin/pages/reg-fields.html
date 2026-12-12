@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会员注册项设置 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.btn{padding:6px 14px;border-radius:3px;border:1px solid #e74c3c;background:#e74c3c;color:#fff;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-family:inherit}
+.btn:hover{background:#c0392b;color:#fff}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:center;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt th:first-child{text-align:left}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;text-align:center}
+.dt td:first-child{text-align:left;font-weight:bold;color:#2c3e50}
+.dt tr:hover td{background:#fafbff}
+.ic-yes{color:#27ae60;font-size:14px;font-weight:bold}
+.ic-no{color:#ccc;font-size:14px}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px;text-decoration:none}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>📝</i> 会员注册项设置</h2>
+  <button class="btn" onclick="Page.add()">+ 添加会员注册项</button>
+</div>
+
+<div class="tw">
+  <table class="dt">
+    <thead>
+      <tr>
+        <th style="width:260px">会员注册项名称</th>
+        <th style="width:80px">排序权值</th>
+        <th style="width:80px">是否显示</th>
+        <th style="width:80px">是否必填</th>
+        <th style="width:140px">操作</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="t" id="toast"></div>
+<script>
+// 目标站真实数据
+var DATA=[
+  {id:1,name:'国家',order:0,show:true,required:false},
+  {id:2,name:'公司',order:0,show:true,required:false},
+  {id:3,name:'电话',order:0,show:true,required:false},
+  {id:4,name:'是否接受定期电子月刊',order:0,show:true,required:false},
+  {id:5,name:'密码提示问题',order:0,show:false,required:false},
+  {id:6,name:'爱好',order:100,show:true,required:false}
+];
+
+var Page={
+  rd:function(){
+    var tb=document.getElementById('tbody');var h='';
+    DATA.forEach(function(r){
+      var last=(r.id===DATA[DATA.length-1].id);
+      var ops='<button class="bl" onclick="Page.ed('+r.id+')">编辑</button>';
+      if(last){ops+='<span style="color:#ddd">|</span><button class="bl d" onclick="Page.rm('+r.id+')">移除</button>'}
+      h+='<tr>';
+      h+='<td>'+r.name+'</td>';
+      h+='<td>'+r.order+'</td>';
+      h+='<td>'+(r.show?'<span class="ic-yes">✓</span>':'<span class="ic-no">✘</span>')+'</td>';
+      h+='<td>'+(r.required?'<span class="ic-yes">✓</span>':'<span class="ic-no">✘</span>')+'</td>';
+      h+='<td>'+ops+'</td>';
+      h+='</tr>';
+    });
+    tb.innerHTML=h;
+  },
+  ed:function(id){this.ts('编辑注册项（ID='+id+'）','info')},
+  rm:function(id){var n=DATA.find(function(r){return r.id===id});if(confirm('确认移除 ['+n.name+'] ?')){DATA=DATA.filter(function(r){return r.id!==id});this.rd();this.ts('已移除','ok')}},
+  add:function(){this.ts('添加注册项','info')},
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)}
+};
+Page.rd();
+</script>
+</body>
+</html>
