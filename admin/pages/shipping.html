@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>配送方式 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px}
+.dt tr:hover td{background:#fafbff}
+.dt td.col-name{font-weight:bold;color:#222;white-space:nowrap}
+.dt td.col-desc{color:#666;max-width:320px;font-size:11.5px;line-height:1.4}
+.dt td.col-insure{text-align:center;color:#e74c3c}
+.dt td.col-cod{text-align:center}
+.dt td.col-ord{text-align:center;color:#888}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 5px;font-size:12px;text-decoration:none}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.bl.g{color:#27ae60}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>🚚</i> 配送方式</h2>
+</div>
+
+<div class="tw">
+  <table class="dt">
+    <thead>
+      <tr>
+        <th style="width:160px">配送方式名称</th>
+        <th>配送方式描述</th>
+        <th style="width:70px;text-align:center">保价费用</th>
+        <th style="width:70px;text-align:center">货到付款？</th>
+        <th style="width:50px;text-align:center">排序</th>
+        <th style="width:240px">操作</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="t" id="toast"></div>
+<script>
+// 目标站真实配送方式（按截图从上到下顺序）
+var DATA=[
+  {name:'DHL海运',desc:'中外运敦豪国际航空快件有限公司是由全球快递业...',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'邮政挂号印刷品',desc:'邮政挂号印刷品的描述内容。',insure:'1%',cod:'否',order:'0',status:'off'},
+  {name:'顺丰速运',desc:'江',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'邮局平邮',desc:'邮局平邮的描述内容',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'市内快递',desc:'固定运输的配送方式内容',insure:'0',cod:'是',order:'0',status:'off'},
+  {name:'运费到付',desc:'',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'申通',desc:'江',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'圆通',desc:'上海国',insure:'0',cod:'是',order:'0',status:'on'},
+  {name:'UPS海运',desc:'世界',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'UPS空运',desc:'世界',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'EMS',desc:'EMS 国内特快专递描述内容',insure:'0',cod:'否',order:'0',status:'off'},
+  {name:'DHL空运',desc:'中外运敦豪国际航空快件有限公司全球快递...',insure:'0',cod:'否',order:'0',status:'on'},
+  {name:'城际快递',desc:'配送的运费是固定的',insure:'0',cod:'是',order:'0',status:'off'},
+  {name:'上门取货',desc:'买家自己到商家指定地点取货',insure:'0',cod:'是',order:'0',status:'off'},
+  {name:'ZTO express',desc:"Qualcomm's Medium Express instructions. Prices in accordance with the declared value charges 2% of pay...",insure:'2%',cod:'否',order:'0',status:'on'},
+  {name:'邮政快递包裹',desc:'邮政快递包裹的描述内容。',insure:'1%',cod:'否',order:'0',status:'off'}
+];
+
+var Page={
+  rd:function(){
+    var tb=document.getElementById('tbody');var h='';
+    DATA.forEach(function(r){
+      var codColor=r.cod==='是'?'color:#27ae60;font-weight:bold':'color:#888';
+      var ops='';
+      if(r.status==='on'){
+        ops='<button class="bl d" onclick="Page.off(\''+r.name+'\')">卸载</button>'+
+            '<span style="color:#ddd">·</span>'+
+            '<button class="bl" onclick="Page.area(\''+r.name+'\')">设置区域</button>'+
+            '<span style="color:#ddd">·</span>'+
+            '<button class="bl" onclick="Page.ed(\''+r.name+'\')">编辑</button>'+
+            '<span style="color:#ddd">·</span>'+
+            '<button class="bl" onclick="Page.tpl(\''+r.name+'\')">打印模板</button>';
+      }else{
+        ops='<button class="bl g" onclick="Page.on(\''+r.name+'\')">安装</button>';
+      }
+      h+='<tr>';
+      h+='<td class="col-name">'+r.name+'</td>';
+      h+='<td class="col-desc">'+(r.desc||'-')+'</td>';
+      h+='<td class="col-insure">'+r.insure+'</td>';
+      h+='<td class="col-cod" style="'+codColor+'">'+r.cod+'</td>';
+      h+='<td class="col-ord">'+r.order+'</td>';
+      h+='<td>'+ops+'</td>';
+      h+='</tr>';
+    });
+    tb.innerHTML=h;
+  },
+  on:function(n){var r=DATA.find(function(x){return x.name===n});r.status='on';this.rd();this.ts(n+' 安装成功','ok')},
+  off:function(n){var r=DATA.find(function(x){return x.name===n});r.status='off';this.rd();this.ts(n+' 已卸载','ok')},
+  ed:function(n){this.ts('编辑 '+n,'info')},
+  area:function(n){this.ts('设置区域 '+n,'info')},
+  tpl:function(n){this.ts('打印模板 '+n,'info')},
+  ts:function(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000)}
+};
+Page.rd();
+</script>
+</body>
+</html>
