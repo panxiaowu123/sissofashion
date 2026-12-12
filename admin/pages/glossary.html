@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>翻译术语表 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:18px;margin-right:6px}
+.btn-add{padding:6px 16px;border-radius:3px;border:1px solid #41A5E1;background:#41A5E1;color:#fff;cursor:pointer;font-size:12px;font-family:inherit;text-decoration:none;display:inline-block}
+.btn-add:hover{background:#2b8bd0;border-color:#2b8bd0}
+.btn{padding:5px 12px;border-radius:2px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;font-family:inherit;margin:0 2px}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-del{border-color:#e74c3c;color:#e74c3c}
+.btn-del:hover{background:#e74c3c;color:#fff}
+.btn-save{border-color:#27ae60;color:#27ae60}
+.btn-save:hover{background:#27ae60;color:#fff}
+.tb{width:100%;border-collapse:collapse;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tb th{background:#f7f9fb;padding:10px 12px;font-size:12px;color:#555;font-weight:bold;text-align:left;border-bottom:2px solid #e8ecf1}
+.tb td{padding:10px 12px;border-bottom:1px solid #f0f2f5;font-size:12px;vertical-align:middle}
+.tb tr:hover td{background:#fafbfc}
+.tb input[type=text]{width:100%;padding:5px 8px;border:1px solid #ddd;border-radius:2px;font-size:12px;font-family:inherit;background:#fff}
+.tb input[type=text]:focus{border-color:#41A5E1;outline:none}
+.ops{width:130px;text-align:center;white-space:nowrap}
+.ops .btn{padding:4px 8px;font-size:11px;white-space:nowrap;display:inline-block}
+.empty{text-align:center;padding:40px;color:#aaa;font-size:12px}
+.pager{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666}
+/* modal */
+.modal-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:9998;display:none;justify-content:center;align-items:center}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:4px;width:480px;box-shadow:0 4px 20px rgba(0,0,0,.25);overflow:hidden}
+.modal-hd{padding:12px 18px;background:#2c3e50;color:#fff;font-size:14px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+.modal-hd .close{cursor:pointer;font-size:16px;opacity:.8}
+.modal-hd .close:hover{opacity:1}
+.modal-bd{padding:18px 22px}
+.modal-bd .row{display:flex;align-items:center;margin-bottom:12px}
+.modal-bd .row label{width:70px;color:#555;font-size:12px;flex-shrink:0}
+.modal-bd .row input[type=text]{flex:1;padding:6px 10px;border:1px solid #ddd;border-radius:2px;font-size:12px;font-family:inherit}
+.modal-bd .row input[type=text]:focus{border-color:#41A5E1;outline:none}
+.modal-ft{padding:12px 22px;background:#fafbfc;border-top:1px solid #eee;display:flex;justify-content:flex-end;gap:10px}
+.toast{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#e74c3c}.toast.ok{background:#27ae60}
+</style>
+</head>
+<body>
+
+<div class="ph">
+  <h2><i>📚</i> 翻译术语表</h2>
+  <button class="btn-add" onclick="openImportModal()" style="background:#27ae60;border-color:#27ae60">⬆ 批量导入</button>
+  <button class="btn-add" onclick="location.href='/download-glossary'" style="background:#e67e22;border-color:#e67e22">⬇ 下载模板</button>
+  <button class="btn-add" onclick="openModal()">+ 添加术语</button>
+</div>
+
+<!-- ===== 搜索工具条 ===== -->
+<div class="ph" style="display:flex;justify-content:flex-end;gap:10px">
+  <div style="display:flex;gap:6px;align-items:center">
+    <input type="text" id="search-input" placeholder="搜索中文/英文/日文..." 
+           style="padding:5px 10px;border:1px solid #ddd;border-radius:3px;font-size:12px;width:220px"
+           onkeydown="if(event.key==='Enter') doSearch()">
+    <button class="btn" onclick="doSearch()" style="padding:5px 14px;border:1px solid #41A5E1;background:#41A5E1;color:#fff">搜索</button>
+    <button class="btn" onclick="doReset()" style="padding:5px 14px">重置</button>
+  </div>
+</div>
+
+<table class="tb" id="tb">
+  <thead>
+    <tr>
+      <th style="width:60px">ID</th>
+      <th>中文名称</th>
+      <th>英文名称</th>
+      <th>日文名称</th>
+      <th class="ops">操作</th>
+    </tr>
+  </thead>
+  <tbody id="tbody">
+    <tr><td colspan="5" class="empty">加载中...</td></tr>
+  </tbody>
+</table>
+
+<div class="pager">
+  <span id="total-info">共 0 条</span>
+  <span id="page-control"></span>
+  <span>
+    每页 
+    <select id="page-size" onchange="changePageSize()" style="padding:2px 6px;border:1px solid #ddd;border-radius:2px;font-size:12px">
+      <option value="5">5</option>
+      <option value="10" selected>10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select> 条
+  </span>
+</div>
+
+<!-- 批量导入 Modal -->
+<div class="modal-bg" id="import-modal-bg">
+  <div class="modal" style="width:560px">
+    <div class="modal-hd">
+      <span>⬆ 批量导入术语（CSV）</span>
+      <span class="close" onclick="closeImportModal()">✕</span>
+    </div>
+    <div class="modal-bd">
+      <div style="background:#f7f9fb;border:1px dashed #ccd3dc;border-radius:3px;padding:14px;margin-bottom:14px;font-size:12px;color:#555">
+        <div style="font-weight:bold;margin-bottom:6px">📋 CSV 格式（3 列，UTF-8 或 GBK 编码）：</div>
+        <div style="font-family:monospace;background:#fff;padding:8px;border-radius:2px;border:1px solid #eee;margin-bottom:6px">
+          中文,英文,日文<br>
+          玳瑁,Tortoiseshell,鼈甲<br>
+          醋酸,Acetate,アセテート<br>
+          手镯,Bracelet,ブレスレット
+        </div>
+        <div style="color:#999">第一行可以是表头，也可以直接是数据行</div>
+      </div>
+      
+      <div class="row">
+        <label>CSV 文件：</label>
+        <input type="file" id="import-file" accept=".csv,.txt" style="padding:4px">
+      </div>
+      <div class="row">
+        <label>文件编码：</label>
+        <select id="import-encoding" style="padding:4px 8px;border:1px solid #ddd;border-radius:2px;font-size:12px">
+          <option value="auto">自动检测（推荐）</option>
+          <option value="gbk" selected>GBK (简体中文)</option>
+          <option value="gb2312">GB2312</option>
+          <option value="utf-8">UTF-8</option>
+          <option value="utf-8-sig">UTF-8 (带 BOM)</option>
+          <option value="big5">BIG5 (繁体)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>重复处理：</label>
+        <select id="import-mode" style="padding:4px 8px;border:1px solid #ddd;border-radius:2px;font-size:12px">
+          <option value="skip">跳过已存在（按中文匹配）</option>
+          <option value="update">覆盖已存在</option>
+        </select>
+      </div>
+
+      <!-- 预览区 -->
+      <div id="import-preview" style="display:none;margin-top:10px">
+        <div style="font-weight:bold;margin-bottom:6px">📊 预览（最多前 5 行）：</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11px">
+          <thead><tr style="background:#f7f9fb">
+            <th style="padding:4px;border:1px solid #e8ecf1">中文</th>
+            <th style="padding:4px;border:1px solid #e8ecf1">英文</th>
+            <th style="padding:4px;border:1px solid #e8ecf1">日文</th>
+          </tr></thead>
+          <tbody id="import-preview-body"></tbody>
+        </table>
+        <div id="import-stats" style="margin-top:6px;color:#666;font-size:11px"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeImportModal()">取消</button>
+      <button class="btn btn-save" id="import-btn" onclick="doImport()" disabled style="opacity:.5">开始导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加/编辑 Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-hd">
+      <span id="modal-title">添加术语</span>
+      <span class="close" onclick="closeModal()">✕</span>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="gid">
+      <div class="row">
+        <label>中文：</label>
+        <input type="text" id="gzh" placeholder="如：玳瑁">
+      </div>
+      <div class="row">
+        <label>英文：</label>
+        <input type="text" id="gen" placeholder="如：Tortoiseshell">
+      </div>
+      <div class="row">
+        <label>日文：</label>
+        <input type="text" id="gja" placeholder="如：鼈甲">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn btn-save" onclick="saveTerm()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Toast =====
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type || 'ok');
+  setTimeout(function(){ t.className = 'toast'; }, 1800);
+}
+
+// ===== 分页状态 =====
+var state = { keyword: '', page: 1, page_size: 10, total: 0, total_pages: 0 };
+
+// ===== 加载列表（带搜索+分页）=====
+function loadList() {
+  var url = '/api/glossary?q=' + encodeURIComponent(state.keyword) + 
+            '&page=' + state.page + '&size=' + state.page_size;
+  fetch(url)
+    .then(function(r){ return r.json(); })
+    .then(function(resp){
+      var list = resp.data || [];
+      var tb = document.getElementById('tbody');
+      state.total = resp.total || 0;
+      state.total_pages = resp.total_pages || 0;
+      document.getElementById('total-info').textContent = '共 ' + state.total + ' 条';
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">' + 
+          (state.keyword ? '没有找到包含 "' + escapeHtml(state.keyword) + '" 的术语' : '暂无术语，点击右上角添加') + 
+          '</td></tr>';
+      } else {
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          html += '<tr data-id="'+t.id+'">' +
+            '<td>'+t.id+'</td>' +
+            '<td>'+escapeHtml(t.zh)+'</td>' +
+            '<td>'+escapeHtml(t.en)+'</td>' +
+            '<td>'+escapeHtml(t.ja)+'</td>' +
+            '<td class="ops">' +
+              '<button class="btn" onclick="editTerm('+t.id+')">编辑</button>' +
+              '<button class="btn btn-del" onclick="delTerm('+t.id+')">删除</button>' +
+            '</td>' +
+          '</tr>';
+        }
+        tb.innerHTML = html;
+      }
+      renderPager();
+    })
+    .catch(function(err){
+      document.getElementById('tbody').innerHTML = '<tr><td colspan="5" class="empty">加载失败：'+err.message+'</td></tr>';
+    });
+}
+
+function renderPager() {
+  var pc = document.getElementById('page-control');
+  var html = '';
+  // 首页/上一页
+  html += '<button class="btn" style="padding:3px 8px" onclick="goPage(1)"' + (state.page<=1?' disabled':'') + '>首页</button>';
+  html += '<button class="btn" style="padding:3px 8px" onclick="goPage('+(state.page-1)+')"' + (state.page<=1?' disabled':'') + '>上一页</button>';
+  // 页码（最多显示 7 个）
+  var start = Math.max(1, state.page - 3);
+  var end = Math.min(state.total_pages, start + 6);
+  start = Math.max(1, end - 6);
+  for (var i = start; i <= end; i++) {
+    if (i === state.page) {
+      html += '<button class="btn" style="padding:3px 8px;background:#41A5E1;color:#fff;border-color:#41A5E1">'+i+'</button>';
+    } else {
+      html += '<button class="btn" style="padding:3px 8px" onclick="goPage('+i+')">'+i+'</button>';
+    }
+  }
+  // 下一页/末页
+  html += '<button class="btn" style="padding:3px 8px" onclick="goPage('+(state.page+1)+')"' + (state.page>=state.total_pages?' disabled':'') + '>下一页</button>';
+  html += '<button class="btn" style="padding:3px 8px" onclick="goPage('+state.total_pages+')"' + (state.page>=state.total_pages?' disabled':'') + '>末页</button>';
+  pc.innerHTML = html;
+}
+
+function goPage(p) {
+  if (p < 1 || p > state.total_pages || p === state.page) return;
+  state.page = p;
+  loadList();
+}
+
+function changePageSize() {
+  state.page_size = parseInt(document.getElementById('page-size').value);
+  state.page = 1;
+  loadList();
+}
+
+function doSearch() {
+  state.keyword = document.getElementById('search-input').value.trim();
+  state.page = 1;
+  loadList();
+}
+
+function doReset() {
+  document.getElementById('search-input').value = '';
+  state.keyword = '';
+  state.page = 1;
+  loadList();
+}
+
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
+}
+
+// ===== Modal =====
+function openModal() {
+  document.getElementById('modal-title').textContent = '添加术语';
+  document.getElementById('gid').value = '';
+  document.getElementById('gzh').value = '';
+  document.getElementById('gen').value = '';
+  document.getElementById('gja').value = '';
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('show');
+}
+
+function editTerm(id) {
+  fetch('/api/glossary')
+    .then(function(r){ return r.json(); })
+    .then(function(resp){
+      var list = resp.data || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) {
+          document.getElementById('modal-title').textContent = '编辑术语';
+          document.getElementById('gid').value = id;
+          document.getElementById('gzh').value = list[i].zh || '';
+          document.getElementById('gen').value = list[i].en || '';
+          document.getElementById('gja').value = list[i].ja || '';
+          document.getElementById('modal-bg').classList.add('show');
+          return;
+        }
+      }
+    });
+}
+
+// ===== 保存 =====
+function saveTerm() {
+  var id = document.getElementById('gid').value;
+  var zh = document.getElementById('gzh').value.trim();
+  var en = document.getElementById('gen').value.trim();
+  var ja = document.getElementById('gja').value.trim();
+  if (!zh && !en && !ja) {
+    toast('请至少填写一个字段', 'err'); return;
+  }
+  var url = id ? '/api/glossary/update' : '/api/glossary/add';
+  var body = 'zh='+encodeURIComponent(zh)+'&en='+encodeURIComponent(en)+'&ja='+encodeURIComponent(ja);
+  if (id) body += '&id='+id;
+  
+  fetch(url, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: body
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(resp){
+    if (resp.code === 0) {
+      toast(id ? '更新成功' : '添加成功', 'ok');
+      closeModal();
+      loadList();
+    } else {
+      toast(resp.msg || '保存失败', 'err');
+    }
+  })
+  .catch(function(err){ toast('请求失败', 'err'); });
+}
+
+// ===== 删除 =====
+function delTerm(id) {
+  if (!confirm('确定删除这个术语吗？')) return;
+  fetch('/api/glossary/delete', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: 'id='+id
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(resp){
+    if (resp.code === 0) { toast('删除成功', 'ok'); loadList(); }
+    else toast(resp.msg || '删除失败', 'err');
+  });
+}
+
+// ===== 批量导入 =====
+var _importRows = [];
+
+function openImportModal() {
+  document.getElementById('import-modal-bg').classList.add('show');
+  document.getElementById('import-file').value = '';
+  document.getElementById('import-preview').style.display = 'none';
+  document.getElementById('import-btn').disabled = true;
+  document.getElementById('import-btn').style.opacity = '.5';
+  _importRows = [];
+}
+function closeImportModal() {
+  document.getElementById('import-modal-bg').classList.remove('show');
+}
+
+document.addEventListener('change', function(e) {
+  if (e.target.id !== 'import-file') return;
+  var file = e.target.files[0];
+  if (!file) return;
+  var encoding = document.getElementById('import-encoding').value;
+  var reader = new FileReader();
+
+  // 第一步：auto 模式先读 ArrayBuffer 检测编码
+  if (encoding === 'auto') {
+    reader.onload = function(evt) {
+      var detected = detectEncoding(evt.target.result);
+      console.log('[SISSO CSV] 检测到编码: ' + detected);
+      // 第二步：用检测到的编码重新 readAsText（ICU 支持完整）
+      var reader2 = new FileReader();
+      reader2.onload = finalOnLoad;
+      reader2.readAsText(file, detected);
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    reader.onload = finalOnLoad;
+    reader.readAsText(file, encoding);
+  }
+});
+
+function finalOnLoad(evt) {
+  var text = evt.target.result;
+  if (!text) { toast('文件读取为空', 'err'); return; }
+  console.log('[SISSO CSV] text preview: ' + text.slice(0, 80));
+  var rows = parseCSV(text);
+  if (!rows.length) { toast('CSV 里没有有效数据', 'err'); return; }
+  var firstRow = rows[0].map(function(s){ return (s||'').trim(); }).join(',');
+  if (/^中文.*英文.*日文/.test(firstRow) || /^zh.*en.*ja/i.test(firstRow) || /^chinese.*english/.test(firstRow)) {
+    rows = rows.slice(1);
+  }
+  rows = rows.filter(function(r){ return (r[0]||'').trim() || (r[1]||'').trim() || (r[2]||'').trim(); });
+  if (!rows.length) { toast('跳过表头后没有数据行', 'err'); return; }
+  _importRows = rows;
+  renderPreview(rows);
+  document.getElementById('import-btn').disabled = false;
+  document.getElementById('import-btn').style.opacity = '1';
+}
+
+// 自动检测：UTF-8 有严格字节规则，不满足就 GBK
+function detectEncoding(buffer) {
+  var bytes = new Uint8Array(buffer);
+  // BOM 检测
+  if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return 'utf-8';
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) return 'utf-16le';
+  // 逐字节验证 UTF-8 合法性
+  var i = 0;
+  while (i < bytes.length) {
+    var b = bytes[i];
+    if (b < 0x80) { i++; continue; }
+    var extra;
+    if (b >= 0xC2 && b <= 0xDF) extra = 1;
+    else if (b >= 0xE0 && b <= 0xEF) extra = 2;
+    else if (b >= 0xF0 && b <= 0xF4) extra = 3;
+    else return 'gbk'; // 非法 UTF-8 起始字节 → 不是 UTF-8
+    if (i + extra >= bytes.length) return 'gbk';
+    for (var j = 1; j <= extra; j++) {
+      if ((bytes[i+j] & 0xC0) !== 0x80) return 'gbk';
+    }
+    i += extra + 1;
+  }
+  return 'utf-8'; // 全部通过 UTF-8 校验
+}
+
+function parseCSV(text) {
+  var rows = [], row = [], cur = '', inQuote = false;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQuote) {
+      if (c === '"' && text[i+1] === '"') { cur += '"'; i++; }
+      else if (c === '"') inQuote = false;
+      else cur += c;
+    } else {
+      if (c === '"') inQuote = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (c === '\r') { /* skip */ }
+      else cur += c;
+    }
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function renderPreview(rows) {
+  var html = '';
+  for (var i = 0; i < Math.min(rows.length, 5); i++) {
+    var r = rows[i];
+    html += '<tr><td style="padding:3px;border:1px solid #e8ecf1">' + escapeHtml(r[0]||'') +
+      '</td><td style="padding:3px;border:1px solid #e8ecf1">' + escapeHtml(r[1]||'') +
+      '</td><td style="padding:3px;border:1px solid #e8ecf1">' + escapeHtml(r[2]||'') + '</td></tr>';
+  }
+  document.getElementById('import-preview-body').innerHTML = html;
+  document.getElementById('import-stats').textContent = '共 ' + rows.length + ' 行数据，预览前 5 行';
+  document.getElementById('import-preview').style.display = 'block';
+}
+
+function doImport() {
+  if (!_importRows.length) { toast('没有可导入的数据', 'err'); return; }
+  var mode = document.getElementById('import-mode').value;
+  var btn = document.getElementById('import-btn');
+  btn.disabled = true; btn.textContent = '导入中...';
+  fetch('/api/glossary/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rows: _importRows, mode: mode })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(resp){
+    btn.disabled = false; btn.textContent = '开始导入';
+    if (resp.code === 0) {
+      var msg = '新增 ' + (resp.added||0) + ' 条';
+      if (resp.updated) msg += '，更新 ' + resp.updated + ' 条';
+      if (resp.skipped) msg += '，跳过 ' + resp.skipped + ' 条';
+      toast(msg, 'ok');
+      closeImportModal();
+      loadList();
+    } else {
+      toast(resp.msg || '导入失败', 'err');
+    }
+  })
+  .catch(function(err){ btn.disabled = false; btn.textContent = '开始导入'; toast('请求失败：'+err.message, 'err'); });
+}
+
+loadList();
+</script>
+
+</body>
+</html>
