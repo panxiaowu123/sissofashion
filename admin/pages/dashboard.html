@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>仪表盘 - 管理中心</title>
+<style>
+/* ===== ECShop 风格 Dashboard 页面 ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font: 12px "Microsoft Yahei", Arial, sans-serif;
+  color: #333;
+  background: #f5f6f8;
+  padding: 15px;
+}
+
+/* ===== 统计卡片（顶部 4 个） ===== */
+.stat-row {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+.stat-card {
+  flex: 1;
+  background: #fff;
+  border-radius: 4px;
+  padding: 18px 20px;
+  border-top: 3px solid #41A5E1;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card.orders  { border-top-color: #b1945c; }
+.stat-card.sales   { border-top-color: #27ae60; }
+.stat-card.members { border-top-color: #f39c12; }
+
+.stat-card .stat-label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 6px;
+}
+.stat-card .stat-value {
+  font-size: 26px;
+  font-weight: bold;
+  color: #2c3e50;
+  line-height: 1.2;
+}
+.stat-card .stat-change {
+  font-size: 11px;
+  margin-top: 6px;
+}
+.stat-card .stat-change.up   { color: #27ae60; }
+.stat-card .stat-change.down { color: #e74c3c; }
+
+.stat-card .stat-icon-bg {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 42px;
+  opacity: .1;
+}
+
+/* ===== 面板（通用） ===== */
+.panel {
+  background: #fff;
+  border-radius: 4px;
+  margin-bottom: 15px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+.panel-header {
+  padding: 12px 18px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-header h3 {
+  font-size: 14px;
+  color: #2c3e50;
+  font-weight: bold;
+}
+.panel-header a {
+  font-size: 12px;
+  color: #41A5E1;
+  text-decoration: none;
+}
+.panel-header a:hover { text-decoration: underline; }
+.panel-body { padding: 15px 18px; }
+
+/* ===== 两栏布局 ===== */
+.two-col {
+  display: flex;
+  gap: 15px;
+}
+.two-col > div { flex: 1; min-width: 0; }
+
+/* ===== 数据表格 ===== */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.data-table th {
+  background: #fafafa;
+  color: #666;
+  font-weight: bold;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #444;
+}
+.data-table tbody tr:hover { background: #f8fafb; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+/* ===== 状态标签 ===== */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: normal;
+}
+.status-pending    { background: #fff3e0; color: #e67e22; }
+.status-processing { background: #e3f2fd; color: #2980b9; }
+.status-completed  { background: #e8f5e9; color: #27ae60; }
+.status-refund     { background: #ffebee; color: #c0392b; }
+.status-cancelled  { background: #f5f5f5; color: #999; }
+
+/* ===== 快捷入口 ===== */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.quick-grid a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 8px;
+  background: #f8fafb;
+  border-radius: 4px;
+  color: #2c3e50;
+  text-decoration: none;
+  font-size: 12px;
+  transition: all .15s;
+  border: 1px solid transparent;
+}
+.quick-grid a:hover {
+  background: #eef4fb;
+  border-color: #41A5E1;
+  color: #41A5E1;
+  transform: translateY(-1px);
+}
+.quick-grid a .q-icon {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+/* ===== 系统信息表格 ===== */
+.sys-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.sys-table th {
+  width: 110px;
+  text-align: left;
+  padding: 9px 12px;
+  background: #fafafa;
+  border-bottom: 1px solid #eee;
+  color: #888;
+  font-weight: normal;
+}
+.sys-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  color: #444;
+}
+.sys-table tr:last-child th,
+.sys-table tr:last-child td { border-bottom: none; }
+
+/* ===== 热销商品排名 ===== */
+.rank-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: bold;
+  background: #e0e0e0;
+  color: #666;
+}
+.rank-num.top1 { background: #f39c12; color: #fff; }
+.rank-num.top2 { background: #95a5a6; color: #fff; }
+.rank-num.top3 { background: #cd7f32; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部统计卡片 ===== -->
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="stat-icon-bg">📦</div>
+    <div class="stat-label">商品总数</div>
+    <div class="stat-value" id="statProducts">—</div>
+    <div class="stat-change up">▲ 本月新增 5 款</div>
+  </div>
+  <div class="stat-card orders">
+    <div class="stat-icon-bg">🛒</div>
+    <div class="stat-label">订单总数</div>
+    <div class="stat-value" id="statOrders">—</div>
+    <div class="stat-change up">▲ 较昨日 +3</div>
+  </div>
+  <div class="stat-card sales">
+    <div class="stat-icon-bg">💰</div>
+    <div class="stat-label">累计销售额</div>
+    <div class="stat-value" id="statSales">—</div>
+    <div class="stat-change up">▲ 较昨日 +12%</div>
+  </div>
+  <div class="stat-card members">
+    <div class="stat-icon-bg">👥</div>
+    <div class="stat-label">会员总数</div>
+    <div class="stat-value" id="statMembers">—</div>
+    <div class="stat-change up">▲ 本周新增 8 人</div>
+  </div>
+</div>
+
+<!-- ===== 两栏主体 ===== -->
+<div class="two-col">
+
+  <!-- === 左栏 === -->
+  <div>
+    <!-- 最近订单 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>最近订单</h3>
+        <a href="orders.html" target="_self">查看全部 &raquo;</a>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th>订单号</th><th>客户</th><th>金额</th><th>时间</th><th>状态</th></tr>
+          </thead>
+          <tbody id="recentOrders"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 热销商品 -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>热销商品 TOP 5</h3>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <table class="data-table">
+          <thead>
+            <tr><th style="width:40px;">#</th><th>商品名称</th><th style="width:60px;">销量</th><th style="width:60px;">库存</th></tr>
+          </thead>
+          <tbody id="hotProducts"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- === 右栏 === -->
+  <div>
+    <!-- 快捷入口 -->
+    <div class="panel">
+      <div class="panel-header"><h3>快捷入口</h3></div>
+      <div class="panel-body">
+        <div class="quick-grid">
+          <a href="product-edit.html" target="_self"><span class="q-icon">➕</span>添加商品</a>
+          <a href="orders.html" target="_self"><span class="q-icon">🛒</span>查看订单</a>
+          <a href="members.html" target="_self"><span class="q-icon">👥</span>会员管理</a>
+          <a href="categories.html" target="_self"><span class="q-icon">📂</span>分类管理</a>
+          <a href="banners.html" target="_self"><span class="q-icon">🖼️</span>Banner 管理</a>
+          <a href="shop-settings.html" target="_self"><span class="q-icon">⚙️</span>商店设置</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 系统信息 -->
+    <div class="panel">
+      <div class="panel-header"><h3>系统信息</h3></div>
+      <div class="panel-body" style="padding:0;">
+        <table class="sys-table">
+          <tr><th>店铺名称</th><td>SISSOFASHION 醋酸饰品</td></tr>
+          <tr><th>当前版本</th><td>v2.0.0（静态演示）</td></tr>
+          <tr><th>服务器</th><td>Python HTTP Server</td></tr>
+          <tr><th>数据库</th><td>localStorage</td></tr>
+          <tr><th>文档编码</th><td>UTF-8</td></tr>
+          <tr><th>管理员</th><td>manager</td></tr>
+          <tr><th>登录时间</th><td id="loginTime">—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== 仪表盘 — 对接真实 API =====
+(function() {
+  // 状态格式化
+  function fmtStatus(s) {
+    var m = {pending:'待发货',processing:'处理中',completed:'已完成',refund:'退款中',cancelled:'已取消'};
+    var cls = ['pending','processing','completed','refund','cancelled'].indexOf(s)>=0 ? s : 'pending';
+    return '<span class="status-badge status-'+cls+'">'+(m[s]||s)+'</span>';
+  }
+  function rankCls(n) { return n===1?'top1':n===2?'top2':n===3?'top3':''; }
+
+  // 1. 顶部统计（/api/stats）
+  fetch('/api/stats').then(function(r){return r.json()}).then(function(d){
+    if(d.code===0){
+      document.getElementById('statProducts').textContent = d.data.product_count;
+      document.getElementById('statOrders').textContent = d.data.order_count;
+      document.getElementById('statSales').textContent = '¥ ' + d.data.total_sales.toLocaleString();
+      document.getElementById('statMembers').textContent = d.data.member_count;
+    }
+  }).catch(function(){});
+
+  // 2. 最近订单（/api/orders 取前 5）
+  fetch('/api/orders').then(function(r){return r.json()}).then(function(d){
+    var rows = '';
+    (d.data||[]).slice(0,5).forEach(function(o){
+      // orders.json 实际字段：receiver/total_amount/order_time/confirm_status
+      var t = (o.order_time||o.time||'').substring(5,16);
+      rows += '<tr><td>'+(o.order_no||o.id)+'</td><td>'+(o.receiver||o.customer||o.email||'匿名')+'</td>';
+      rows += '<td style="color:#e74c3c;font-weight:bold">¥'+(o.total_amount||o.amount||o.payable_amount||0)+'</td><td>'+t+'</td>';
+      rows += '<td>'+fmtStatus(o.confirm_status||o.status||'')+'</td></tr>';
+    });
+    if(!rows) rows = '<tr><td colspan="5" style="text-align:center;color:#bbb;padding:30px">暂无订单</td></tr>';
+    document.getElementById('recentOrders').innerHTML = rows;
+  }).catch(function(){});
+
+  // 3. 热销商品 TOP 5（/api/products 按 sales 排序）
+  fetch('/api/products').then(function(r){return r.json()}).then(function(d){
+    var list = (d.data||[]).slice().sort(function(a,b){return(b.sales||0)-(a.sales||0)}).slice(0,5);
+    var rows = '';
+    list.forEach(function(p,i){
+      var rank = i+1;
+      var stockHtml = (p.stock||0) < 30 ? '<span style="color:#e74c3c">'+p.stock+'</span>' : (p.stock||'-');
+      rows += '<tr><td><span class="rank-num '+rankCls(rank)+'">'+rank+'</span></td>';
+      rows += '<td style="text-align:left;"><a href="../'+(p.url||'#')+'" target="_blank" style="color:#2c3e50;text-decoration:none">'+(p.title||'')+'</a></td>';
+      rows += '<td>'+(p.sales||0)+'</td><td>'+stockHtml+'</td></tr>';
+    });
+    if(!rows) rows = '<tr><td colspan="4" style="text-align:center;color:#bbb;padding:30px">暂无数据</td></tr>';
+    document.getElementById('hotProducts').innerHTML = rows;
+  }).catch(function(){});
+
+  // 登录时间
+  document.getElementById('loginTime').textContent = new Date().toLocaleString('zh-CN');
+})();
+</script>
+</body>
+</html>
