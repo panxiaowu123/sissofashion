@@ -1,0 +1,74 @@
+[
+  {
+    "id": "202612070001",
+    "order_no": "202612070001",
+    "order_time": "2026-12-07 12:41:55",
+    "order_date": "12-07",
+    "order_clock": "12:41",
+    "receiver": "测试",
+    "email": "259687412@qq.com",
+    "user_id": null,
+    "tel": "",
+    "address": "",
+    "total_amount": 98.0,
+    "payable_amount": 98.0,
+    "currency": "CNY",
+    "currency_total": 98.0,
+    "confirm_status": "已确认",
+    "pay_status": "未付款",
+    "ship_status": "未发货",
+    "status": "confirmed_unpaid",
+    "items_count": 1,
+    "pay_method": "在线支付",
+    "shipping_method": "快递",
+    "items": [
+      {
+        "goods_name": "醋酸纤维板材手环手镯复古女士时尚胸针手链套餐",
+        "goods_label": "",
+        "thumb": "images/202404/thumb_img/250_thumb_P_1714086197909.jpg",
+        "sn": "",
+        "price": 98.0,
+        "qty": 1,
+        "attr": "spec_6",
+        "stock": 999,
+        "subtotal": 98.0
+      }
+    ]
+  },
+  {
+    "id": "202612070004",
+    "order_no": "202612070004",
+    "order_time": "2026-12-07 12:45:37",
+    "order_date": "12-07",
+    "order_clock": "12:45",
+    "receiver": "饰品测试",
+    "email": "312403175@qq.com",
+    "user_id": null,
+    "tel": "",
+    "address": "",
+    "total_amount": 90.0,
+    "payable_amount": 90.0,
+    "currency": "CNY",
+    "currency_total": 90.0,
+    "confirm_status": "未确认",
+    "pay_status": "未付款",
+    "ship_status": "未发货",
+    "status": "unconfirmed",
+    "items_count": 1,
+    "pay_method": "在线支付",
+    "shipping_method": "快递",
+    "items": [
+      {
+        "goods_name": "醋酸纤维板材手环手镯复古女士时尚手镯",
+        "goods_label": "",
+        "thumb": "images/202404/thumb_img/247_thumb_P_1713746790553.jpg",
+        "sn": "",
+        "price": 30.0,
+        "qty": 3,
+        "attr": "spec_6",
+        "stock": 999,
+        "subtotal": 90.0
+      }
+    ]
+  }
+]
