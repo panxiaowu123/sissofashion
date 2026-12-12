@@ -1,0 +1,607 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8"> 
+<title>SISSOFASHION</title>
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<meta http-equiv="Pragma" content="no-cache">
+	<meta http-equiv="Expires" content="0">
+<link href="themes/sisso/style.css?v2" rel="stylesheet" type="text/css" />
+	<link type="text/css" rel="stylesheet" href="themes/sisso/css/animate.css?v2">
+	<link type="text/css" rel="stylesheet" href="themes/sisso/css/swiper.min.css?v2">
+	<link type="text/css" rel="stylesheet" href="themes/sisso/css/base.css?v2" />
+	<link rel="stylesheet" type="text/css" href="themes/sisso/css/sisso.css?v2"/>
+<script type="text/javascript" src="js/common.js?v7"></script>
+<script type="text/javascript" src="js/search-enhanced.js"></script>
+<script type="text/javascript" src="js/auth-modal.js?v7"></script>
+<script type="text/javascript" src="js/i18n.js?v7"></script><script type="text/javascript" src="js/jquery-1.11.3.min.js?v2"></script><script type="text/javascript" src="js/jquery.json.js?v2"></script><script type="text/javascript" src="js/transport_jquery.js?v2"></script><script type="text/javascript" src="js/utils.js?v2"></script><!--[if lt IE 9]>
+		<script src="themes/sisso/js/html5.js?v2"></script>
+		<script src="themes/sisso/js/respond.src.js?v2"></script>
+	<![endif]-->
+ </head>
+ <body>
+<!-- SISSO intro pre-load: 同步隐藏原始内容，避免 flicker -->
+<script>
+(function(){
+    var params = new URLSearchParams(window.location.search);
+    var intro = params.get('intro');
+    var labelMap = { new: '新品上市', hot: '热销商品', best: '精品推荐' };
+    if (!labelMap[intro]) return;
+    var label = labelMap[intro];
+    // 同步隐藏：避免浏览器先渲染原始 14 个卡片
+    document.write('<style data-intro-preload="1">' +
+        '.productslist ul.row > li { display:none !important; }' +
+        '.productslist ul.row::before { content:"加载中..."; display:block; text-align:center; padding:60px; color:#999; font-size:14px; }' +
+        '.pagebar .f_l { visibility:hidden; }' +
+    '</style>');
+})();
+</script>
+
+<!--[if lt IE 9]>
+		<p class="browserupgrade">您在使用&nb<strong></strong>&nbsp;标准浏览本网站。请 <a href="http://browsehappy.com/" target="_blank">upgradeInternet Explorerbrowser</a> 来更好的体验本网站.</p>
+	<![endif]-->
+ <script type="text/javascript">
+var process_request = "正在处理您的请求...";
+</script>
+<script type="text/javascript">
+ 
+ <!--
+ function checkSearchForm()
+ {
+ if(document.getElementById('keyword').value)
+ {
+ return true;
+ }
+ else
+ {
+ alert("请输入搜索关键词！");
+ return false;
+ }
+ }
+ -->
+ 
+ </script>
+	<header class="fadeInDown">
+		<div class="hd">
+			<a href="index.html" class="logo"><img src="themes/sisso/images/logo.png" ></a>
+			<div class="flex-item hd-right">
+			 <form id="searchForm" name="searchForm" method="get" action="category.html" onsubmit="return checkSearchForm()" class="f_r" >
+		
+		
+	
+				<div class="item ">
+					<a href="javascript:document.forms['searchForm'].submit();"><i class="icon-search"></i></a>
+					<div class="searchbox">
+						<input name="keywords" type="text" id="keyword" value="" placeholder="搜索您喜欢的产品" onkeydown='if(event.keyCode==13){gosubmit();}' />
+						<i class="hd-icon-close"></i>					</div>
+				</div></form>
+				<div class="item item-guojia">
+					<a href="javascript:;"><i class="icon-position"></i></a>
+					<div class="guojia">
+						<a href="javascript:;" onclick="i18n.setLang('zh')" data-i18n-lang="zh">CN</a><br>
+						<a href="javascript:;" onclick="i18n.setLang('en')" data-i18n-lang="en">EN</a><br>
+						<a href="javascript:;" onclick="i18n.setLang('ja')" data-i18n-lang="ja">JP</a>	</div>
+				</div>
+				<div class="item">
+					<a href="#"><i class="icon-user"></i></a>				</div>
+				<div class="item">
+					<a href="user.html?tab=fav"><i class="icon-like"></i></a>				</div>
+				<div class="item">
+					<a href="cart.html"><i class="icon-cars"><em id="ECS_CARTINFO">
+ 0</em></i></a>				</div>
+				<div class="item item-menu">
+					<button class="menu">
+						<svg viewBox="0 0 64 48">
+							<path d="M19,15 L45,15 C70,15 58,-2 49.0177126,7 L19,37"></path>
+							<path d="M19,24 L45,24 C61.2371586,24 57,49 41,33 L32,24"></path>
+							<path d="M45,33 L19,33 C-8,33 6,-2 22,14 L45,37"></path>
+						</svg>
+					</button>
+				</div>
+			</div>
+		</div>
+		<div class="nav">
+			<ul> 
+				<li><a href="index.html">首页</a></li>
+				<li><a href="category-18.html">产品中心<i class="icon-xiala"></i></a>
+					<div class="dropdown">
+						<div class="wrap clearfix">
+							<div class="nav2">
+																<dl><dt><p style="font-weight:bold">腰带类</p></dt>
+																	<dd> <a href="category-94.html">腰带</a>  </dd>
+																</dl>
+																<dl><dt><p style="font-weight:bold">镜框类</p></dt>
+																	<dd> <a href="category-92.html">镜框</a>  </dd>
+																</dl>
+																<dl><dt><p style="font-weight:bold">工艺品类</p></dt>
+																	<dd> <a href="category-86.html">螺丝刀</a>  <a href="category-91.html">笔</a>  </dd>
+																</dl>
+																<dl><dt><p style="font-weight:bold">穿戴类别</p></dt>
+																	<dd> <a href="category-22.html">手镯</a>  <a href="category-23.html">戒指</a>  <a href="category-75.html">耳环</a>  <a href="category-81.html">胸针</a>  </dd>
+																</dl>
+																<dl><dt><p style="font-weight:bold">发饰类</p></dt>
+																	<dd> <a href="category-74.html">梳子</a>  <a href="category-78.html">发夹</a>  </dd>
+																</dl>
+																<dl><dt><p style="font-weight:bold">眼镜配饰类</p></dt>
+																	<dd> <a href="category-77.html">链子</a>  <a href="category-88.html">眼镜盒</a>  <a href="category-89.html">手机链</a>  </dd>
+																</dl>
+																<dl style="display:none"><dt><p><a href="category-18.html" style="font-size:14px; font-weight:bold">SISSOFASHION</a></p></dt></dl>
+																<dl style="display:none"><dt><p><a href="category-65.html" style="font-size:14px; font-weight:bold">组合套装</a></p></dt></dl>
+												</div>
+							<div class="focus">
+								<div class="img"><a href="category-77.html"><img src="themes/sisso/images/img01.png" ></a></div>
+								<h2><a href="category-77.html">醋酸 Eyewear Chains</a></h2>
+								<div class="btn"><a href="category-77.html">立即购买</a></div>
+							</div>
+						</div>
+					</div>
+				</li>
+				<li><a href="tansuo.html">探索发现</a></li>
+				<li><a href="songli.html">送礼推荐</a></li>
+				<li><a href="vip.html">会员优选</a></li>
+				<li><a href="contactus.html">联系方式<i class="icon-xiala"></i></a>
+ 	<div class="dropdown">
+						<div class="wrap clearfix">
+							<div class="nav3">
+								<dl><dt><a href="contactus.html">联系方式</a></dt></dl>
+								<dl><dt><a href="bussniss.html">代理招商</a></dt></dl>
+								<dl><dt><a href="joinus.html">加入我们</a></dt></dl>
+							</div>
+							
+						</div>
+					</div>
+ </li>				
+			</ul>
+		</div>
+	</header>
+	
+	<div class="page-banner"><img src="themes/sisso/images/banner_pro.jpg" ></div>
+	
+	
+	
+	<div class="products-crumbs wrap wow fadeInUp50">
+		<div class="crb"><a href="index.html">首页</a> / 产品目录</div>
+		<div class="sorts-nav">
+			<ul class="swiper-wrapper">
+				<li class="swiper-slide"><a href="category-22.html?intro=new">新品上市</a></li>
+				<li class="swiper-slide"><a href="category-22.html?intro=hot">热销商品</a></li>
+				<li class="swiper-slide"><a href="category-22.html?intro=best">精品推荐</a></li>
+				
+							
+			
+			
+							 
+		 
+		 
+				
+				
+			</ul>
+		</div>
+		<div class="total"><a href="category-18.html"><img style="padding-top:5px" src="themes/sisso/images/f5.png"></a></div>
+	</div>
+	<div class="products">
+		<div class="wrap clearfix">
+			<div class="sidemenu">
+																<div class="nav2">
+													<dl><dt class="active"><a href="javascript:;">腰带类</a></dt>
+														<dd style="display: block;"> <a href="category-94.html" >腰带</a> </dd>
+													</dl>
+													<dl><dt ><a href="javascript:;">镜框类</a></dt>
+														<dd > <a href="category-92.html" >镜框</a> </dd>
+													</dl>
+													<dl><dt ><a href="javascript:;">工艺品类</a></dt>
+														<dd > <a href="category-86.html" >螺丝刀</a> <a href="category-91.html" >笔</a> </dd>
+													</dl>
+													<dl><dt ><a href="javascript:;">穿戴类别</a></dt>
+														<dd > <a href="category-22.html" >手镯</a> <a href="category-23.html" >戒指</a> <a href="category-75.html" >耳环</a> <a href="category-81.html" >胸针</a> </dd>
+													</dl>
+													<dl><dt ><a href="javascript:;">发饰类</a></dt>
+														<dd > <a href="category-74.html" >梳子</a> <a href="category-78.html" >发夹</a> </dd>
+													</dl>
+													<dl><dt ><a href="javascript:;">眼镜配饰类</a></dt>
+														<dd > <a href="category-77.html" >链子</a> <a href="category-88.html" >眼镜盒</a> <a href="category-89.html" >手机链</a> </dd>
+													</dl>
+												</div>
+			</div>
+			<div class="productslist">
+				<ul class="row">
+						
+</ul><form name="selectPageForm" action="category.html" method="get">
+ <div id="pager" class="pagebar">
+ <span class="f_l " style="margin-right:10px;">总计 <b>0</b> 个记录</span>
+ 
+ </div>
+</form>
+<script type="Text/Javascript" language="JavaScript">
+<!--
+function selectPage(sel)
+{
+ sel.form.submit();
+}
+//-->
+</script>			</div>
+		</div>
+	</div>
+	
+	
+	 
+	
+ 
+ 
+	<footer>
+		<div class="hd">
+			<h2 class="fnt24 wow fadeInUp50">关注We</h2>
+			<p class=" wow fadeInUp50">一起开启探索之旅</p>
+			<div class="dingyue wow fadeInUp50">
+				<input type="text" placeholder="Your 邮箱..." class="text" id="user_email" >
+				<input type="button" value="订阅" class="btn提交" onclick="add_email_list();" >
+			</div>
+			<div class="sharebox wow fadeInUp50">
+				<a href="javascript:;" class="weixin"><i class="icon-1"></i></a>
+				<a href="javascript:;" class="douying"><i class="icon-2"></i></a>
+				<a href="https://www.linkedin.cn/injobs/home" target="_blank"><i class="icon-3"></i></a>
+				<a href="https://www.facebook.com/sharer/sharer.php" target="_blank"><i class="icon-4"></i></a>
+			</div>
+			<div class="nav wow fadeInUp50">
+				<a href="index.html">首页</a> | <a href="category-18.html">产品展示</a> | <a href="tansuo.html">探索发现</a> | <a href="songli.html">送礼推荐</a> | <a href="vip.html">会员优选</a> | <a href="contactus.html">Contact</a>
+			</div>
+		</div>
+		<div class="ft wow fadeInUp50 ">
+			<div class="wrap flex-betw">
+				<p>© 2021 SISSOFASHION &nbsp;&nbsp;&nbsp; <a href="https://beian.miit.gov.cn" target="_blank">ICP Filing #2022021026号</a></p>
+				<p><a href="javascript:;" class="yinsi">隐私政策</a>&nbsp;&nbsp;&nbsp; <a href="javascript:;" class="Cookie">Cookie 政策</a></p>
+				<p>邮箱：<a href="mailto:info@sissofashion.com" target="_blank">info@sissofashion.com</a></p>
+			</div>
+		</div>
+	</footer>
+	
+ 
+ 	
+	<div class="layer-Privacy3"></div>
+	<div class="Privacybox3">
+		<i class="btn-close3"></i>
+		<h2 class="fnt20">扫描微信二维码分享</h2>
+		<div class="txt"><p style="margin:auto; text-align:center"><img src="themes/sisso/images/qrcode.png"></p>
+		</div>
+	</div>
+ 
+ 	
+	<div class="layer-Privacy4"></div>
+	<div class="Privacybox4">
+		<i class="btn-close4"></i>
+		<h2 class="fnt20">抖音分享</h2>
+		<div class="txt"><p style="margin:auto; text-align:center"><img src="themes/sisso/images/qrcode.png"></p>
+		</div>
+	</div>
+ 
+ 
+ 	
+	<div class="layer-Privacy"></div>
+	<div class="Privacybox">
+		<i class="btn-close"></i>
+		<h2 class="fnt20">隐私政策 </h2>
+		<div class="txt"><p>隐私政策隐私政策隐私政策隐私政策隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 隐私政策隐私政策隐私政策隐私政策 </p>
+		</div>
+	</div>
+ 
+ 	
+	<div class="layer-Privacy2"></div>
+	<div class="Privacybox2">
+		<i class="btn-close2"></i>
+		<h2 class="fnt20">Cookie 政策</h2>
+		<div class="txt">
+ 	<p>We使用Cookies来保持We网站的可靠性，安全性和个性化。当您接受Cookies时，这有助于通过识别用户身份、记住您的偏好、或提供个性化用户体验来帮助We改善网站。</p>
+			<p>此Cookie 政策适用于链接到此政策并由SISSO发布的所有网站信息。
+</p>
+ <p>本政策应与We的个人信息保护政策一起阅读，该个人信息保护政策解释了We如何使用个人信息。</p>
+ <p>如果您对We使用您的个人信息或Cookies的方式有任何疑问，请通过info@sissofashion.com与We联系。</p>
+ <p>如果您想管理您的Cookies，请按照下面“如何管理Cookies”部分中的说明进行操作。 </p>
+</p>
+		</div>
+	</div>
+ 
+<script type="text/javascript">
+	$(function(){
+		
+		//微信分享 隐藏
+		$(".weixin").on('click', function () {
+			$('.Privacybox3,.layer-Privacy3').show();
+		});
+		$(".layer-Privacy ,.btn-close3").on('click', function () {
+			$('.Privacybox3,.layer-Privacy3').hide();
+			
+		});
+		//抖音分享 隐藏
+		$(".douying").on('click', function () {
+			$('.Privacybox4,.layer-Privacy4').show();
+		});
+		$(".layer-Privacy4 ,.btn-close4").on('click', function () {
+			$('.Privacybox4,.layer-Privacy4').hide();
+			
+		});
+		
+		
+		//隐私条约 隐藏
+		$(".yinsi").on('click', function () {
+			$('.Privacybox,.layer-Privacy').show();
+		});
+		$(".layer-Privacy ,.btn-close").on('click', function () {
+			$('.Privacybox,.layer-Privacy').hide();
+			
+		});
+		
+		//Cookie政策 隐藏
+		$(".Cookie").on('click', function () {
+			$('.Privacybox2,.layer-Privacy2').show();
+		});
+		$(".layer-Privacy2,.btn-close2").on('click', function () {
+			$('.Privacybox2,.layer-Privacy2').hide();
+			
+		});
+	})
+</script>
+<script type="text/javascript">
+var email = document.getElementById('user_email');
+function add_email_list()
+{ 
+ if (check_email())
+ { 
+ Ajax.call('user.php?act=email_list&job=add&email=' + email.value, '', rep_add_email_list, 'GET', 'TEXT');
+ }
+}
+function rep_add_email_list(text)
+{
+ 
+ if (text=="欢迎订阅电子报，请登录或注册。")
+ {
+ alert(text);
+ window.location.href = "user.php?act=register";
+ }else
+ {
+ alert(text);
+ }
+}
+function cancel_email_list()
+{
+ if (check_email())
+ {
+ Ajax.call('user.php?act=email_list&job=del&email=' + email.value, '', rep_cancel_email_list, 'GET', 'TEXT');
+ }
+}
+function rep_cancel_email_list(text)
+{
+ alert(text);
+}
+function check_email()
+{ return true;
+ //if (Utils.isEmail(email.value))
+// { 
+// return true;
+// }
+// else
+// { 
+// alert('邮件地址非法！');
+// return false;
+// }
+}
+</script>
+ 
+<script>
+// ======= 默认加载分类商品 =======
+(function(){
+    // 从 <title> 提取分类名（格式: "镜框_镜框类_SISSOFASHION" 或 "手镯_SISSOFASHION"）
+    var titleEl = document.querySelector('title');
+    var titleText = titleEl ? titleEl.textContent : '';
+    var rawTitle = titleText.replace('_SISSOFASHION', '').trim();
+    // 提取第一个部分（可能有虚拟父前缀如 "镜框_镜框类"，取第一个）
+    var parts = rawTitle.split('_');
+    var categoryName = parts[0].trim();
+    // 过滤掉虚拟父分类
+    var virtualParents = ['发饰类','腰带类','工艺品类','眼镜配饰类','镜框类','穿戴类别'];
+    if (virtualParents.indexOf(categoryName) >= 0 && parts.length > 1) {
+        categoryName = parts[1].trim();
+    }
+    if (!categoryName) return;
+    
+    var $ul = document.querySelector('.productslist ul.row');
+    if (!$ul) return;
+    // // [FIXED] 始终用 API 覆盖，确保 admin 改动实时反映
+    $ul.innerHTML = '<div style="text-align:center;padding:60px;color:#999;">加载中...</div>';
+    
+    fetch('api/products?category=' + encodeURIComponent(categoryName))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+            if (!data || !data.data) { $ul.innerHTML = ''; return; }
+            $ul.innerHTML = '';
+            data.data.forEach(function(p){
+                var pid = p.id || 0;
+                var file = 'product-' + pid + '.html';
+                var img = p.image_square || p.image || '';
+                var name = (p.title || '').replace(/_[^_]+$/, '').replace(/_[^_]+$/, '');
+                var price = p.price || '';
+                var market = p.market_price || price;
+                var points = Math.round(parseFloat(price) * 10) + 'Points';
+                var li = '<li class="col col-4 wow fadeInUp50">' +
+                    '<div class="item">' +
+                        '<div class="img">' +
+                            '<i class="icon-like btn-like" onclick="_authCollect(' + pid + ');"></i>' +
+                            '<span><a href="' + file + '" title="' + name + '"><img src="' + img + '" alt="' + name + '"></a></span>' +
+                            '<div class="style-all"></div>' +
+                        '</div>' +
+                        '<div class="info">' +
+                            '<h2><a href="' + file + '">' + name + '</a></h2>' +
+                            '<div class="if-ft">' +
+                                '<div class="price"><span class="normal">' + market + ' CNY</span> <span class="now" id="price' + pid + '">' + price + ' CNY</span></div>' +
+                                '<div class="cores">' + points +
+                                    '<a href="javascript:;" class="btn-tips"><i class="tips">?</i>' +
+                                        '<div class="tips-bar">1元=10积分</div>' +
+                                    '</a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</li>';
+                $ul.insertAdjacentHTML('beforeend', li);
+            });
+            // 更新总计数量
+            var totalEl = document.querySelector('.pagebar .f_l b');
+            if (totalEl) totalEl.textContent = data.data.length;
+        })
+        .catch(function(e){
+            console.error('category load error:', e);
+            $ul.innerHTML = '';
+        });
+})();
+</script>
+</body>
+</html>
+<script src="themes/sisso/js/wow.min.js?v2" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" src="themes/sisso/js/swiper.min.js?v=4.5.3"></script>
+<script type="text/javascript" src="themes/sisso/js/common.js?v7" charset="utf-8"></script>
+<script type="text/javascript">
+/**
+ * 点选可选属性或改变数量时修改商品价格的函数
+ */
+function changePrice(goodsId,attr)
+{
+ //var attr = getSelectedAttributes(document.forms['ECS_FORMBUY']);
+ //var qty = document.forms['ECS_FORMBUY'].elements['number'].value;
+ Ajax.call('goods.php', 'act=price2&id=' + goodsId + '&attr=' + attr + '&number=1' , changePriceResponse, 'GET', 'JSON');
+}
+/**
+ * 接收返回的信息
+ */
+function changePriceResponse(res)
+{
+ if (res.err_msg.length > 0)
+ {
+ alert(res.err_msg);
+ }
+ else
+ {
+ //document.forms['ECS_FORMBUY'].elements['number'].value = res.qty;
+ if (document.getElementById('price'+res.goods_id))
+ document.getElementById('price'+res.goods_id).innerHTML = res.result;
+ }
+}
+	$(function(){
+		/* 移动端二级导航 */
+		if (typeof Swiper !== "undefined" && $(window).width() <= 768) {
+			var inNavswiper = new Swiper('.sorts-nav', {
+				slidesPerView: 'auto',
+				
+			});	
+		}	
+		//选择
+		$(".sorts-nav").on('click',".dropdown a", function () {
+			$(this).toggleClass('active');
+		});
+		//侧边菜单 - 直接绑定（不用事件委托）
+		$(".sidemenu dl dt").each(function () {
+			var $self = $(this);
+			var $dd = $self.parent().find('dd');
+			$self.on('click', function (e) {
+				e.preventDefault();
+				$dd.stop().slideToggle();
+				$self.toggleClass('active');
+			});
+		});
+		//样式更换图片
+		$('.style-all a').on('click', function(e) {
+			var imgUrl = $(this).attr('img-source');
+			$(this).parent().prev().find('img').attr('src', imgUrl);
+			$(this).addClass('active').siblings().removeClass('active');
+		});
+		//收藏
+		$('.btn-like').on('click', function(e) {
+			$(this).toggleClass('active');
+		});
+
+
+		// === URL 参数 intro=new/hot/best → 产品中心过滤 ===
+		(function(){
+			var params = new URLSearchParams(window.location.search);
+			var intro = params.get('intro');
+			var labelMap = { new: '新品上市', hot: '热销商品', best: '精品推荐', best_old: '推荐' };
+			if (!labelMap[intro]) return;
+
+			var label = labelMap[intro];
+			var $crb = $('.products-crumbs .crb');
+			if ($crb.length) {
+				$crb.attr('data-i18n', 'skip');
+				$crb.html('<a href="index.html">首页</a> / ' + label);
+			}
+						$('.sorts-nav ul li').removeClass('active').hide();
+var idx = { new: 0, hot: 1, best: 2, best_old: 0 }[intro] || 0;
+var $activeLi = $('.sorts-nav ul li').eq(idx).addClass('active').show();
+// 当前 li 的 <a> 改成纯 <span>
+$activeLi.find('a').each(function(){
+	var text = $(this).text();
+	$(this).replaceWith('<span style="cursor:default;">' + text + '</span>');
+});
+
+			fetch('api/products?intro=' + intro)
+				.then(function(r){ return r.json(); })
+				.then(function(data){
+					if (!data || !data.data) return;
+					// 移除 pre-load 注入的 <style>（::before "加载中..."）
+					var $preloadStyle = document.querySelector('style[data-intro-preload="1"]');
+					if ($preloadStyle) $preloadStyle.remove();
+					var $ul = $('.productslist ul.row');
+					$ul.empty();
+					data.data.forEach(function(p){
+						var pid = p.id || 0;
+						var file = 'product-' + pid + '.html';
+						var img = p.image_square || p.image || '';
+						var name = (p.title || '').replace(/_[^_]+$/, '').replace(/_[^_]+$/, '');
+						var price = p.price || '';
+						var market = p.market_price || price;
+						var points = Math.round(parseFloat(price) * 10) + 'Points';
+						var li = '<li class="col col-4 wow fadeInUp50">' +
+							'<div class="item">' +
+								'<div class="img">' +
+									'<i class="icon-like btn-like" onclick="_authCollect(' + pid + ');"></i>' +
+									'<span><a href="' + file + '" title="' + name + '"><img src="' + img + '" alt="' + name + '"></a></span>' +
+									'<div class="style-all"> </div>' +
+								'</div>' +
+								'<div class="info">' +
+									'<h2><a href="' + file + '">' + name + '</a></h2>' +
+									'<div class="if-ft">' +
+										'<div class="price"><span class="normal">' + market + ' CNY</span> <span class="now" id="price' + pid + '">' + price + ' CNY</span></div>' +
+										'<div class="cores">' +
+											points +
+											'<a href="javascript:;" class="btn-tips"><i class="tips">?</i>' +
+												'<div class="tips-bar">1元=10积分</div>' +
+											'</a>' +
+										'</div>' +
+									'</div>' +
+								'</div>' +
+							'</div>' +
+						'</li>';
+						$ul.append(li);
+					});
+					if (data.data.length === 0) {
+						$ul.html('<div style="text-align:center; padding:60px 20px; color:#999; width:100%;">' +
+							'<div style="font-size:48px; margin-bottom:15px;">📦</div>' +
+							'<p style="font-size:16px;">还没有' + label + '</p>' +
+							'<p style="margin-top:10px;"><a href="index.html" style="color:#B1945C;">返回首页</a></p>' +
+						'</div>');
+					}
+					var $total = $('.products-crumbs .total');
+					if ($total.length) {
+						$total.attr('data-i18n', 'skip');
+						$total.html('<span style="font-size:13px; color:#666;">总计 <span style="color:#B1945C; font-weight:bold;">' + data.data.length + '</span> 个记录</span>');
+					}
+					var $pageCount = $('.pagebar .f_l');
+					if ($pageCount.length) {
+						$pageCount.attr('data-i18n', 'skip');
+						$pageCount.html('总计 <b style="color:#B1945C;">' + data.data.length + '</b> 个记录');
+					}
+				})
+				.catch(function(err){ console.error('intro fetch error:', err); });
+		})();
+	})
+</script>
+
+
+
