@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>资金管理 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.btn-d{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-d:hover{background:#c0392b;color:#fff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.sb{padding:8px 18px;border-bottom:1px solid #f0f0f0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff}
+.sb label{color:#888;font-size:12px}
+.sb select,.sb input{border:1px solid #ddd;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
+.sb input[type=text]{width:180px}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}.t.ok{background:#27ae60}.t.info{background:#41A5E1}
+/* 账户汇总卡片 */
+.summary{background:#fff;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:16px 20px}
+.summary h3{font-size:14px;color:#2c3e50;margin-bottom:12px;font-weight:bold}
+.summary .s-row{display:flex;flex-wrap:wrap;gap:24px}
+.summary .s-item{display:flex;flex-direction:column;gap:4px;padding:8px 16px;background:#f8f9fb;border-radius:4px;min-width:140px}
+.summary .s-item .s-label{font-size:11px;color:#999}
+.summary .s-item .s-val{font-size:16px;color:#2c3e50;font-weight:bold}
+.summary .s-item.fund .s-val{color:#27ae60}
+.summary .s-item.frozen .s-val{color:#e67e22}
+.summary .s-item.lvpts .s-val{color:#41A5E1}
+.summary .s-item.cpts .s-val{color:#9b59b6}
+.tabs{display:flex;gap:0;margin-bottom:12px;border-bottom:2px solid #eaeaea;background:#fff;border-radius:4px 4px 0 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tabs .tab{padding:8px 18px;cursor:pointer;font-size:12px;color:#666;border-bottom:2px solid transparent;margin-bottom:-2px}
+.tabs .tab:hover{color:#41A5E1}
+.tabs .tab.a{color:#41A5E1;border-bottom-color:#41A5E1;font-weight:bold}
+.chg-pos{color:#27ae60;font-weight:bold}
+.chg-neg{color:#e74c3c;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>💳</i> 资金管理 <small>会员账户资金 & 积分变动明细</small></h2>
+  <div class="tb"><button class="btn btn-p" onclick="Page.adjust()">+ 调节会员账户</button></div>
+</div>
+
+<!-- 账户汇总 -->
+<div class="summary" id="summaryBox" style="display:none">
+  <h3 id="sumTitle">当前会员：-</h3>
+  <div class="s-row">
+    <div class="s-item fund"><span class="s-label">可用资金账户</span><span class="s-val" id="sFund">¥0.00</span></div>
+    <div class="s-item frozen"><span class="s-label">冻结资金账户</span><span class="s-val" id="sFrozen">¥0.00</span></div>
+    <div class="s-item lvpts"><span class="s-label">等级积分账户</span><span class="s-val" id="sLv">0</span></div>
+    <div class="s-item cpts"><span class="s-label">消费积分账户</span><span class="s-val" id="sCp">0</span></div>
+  </div>
+</div>
+
+<!-- 账户类型 Tab -->
+<div class="tabs">
+  <div class="tab a" onclick="Page.setAccount('all',this)">所有账户</div>
+  <div class="tab" onclick="Page.setAccount('fund',this)">可用资金账户</div>
+  <div class="tab" onclick="Page.setAccount('frozen',this)">冻结资金账户</div>
+  <div class="tab" onclick="Page.setAccount('level_points',this)">等级积分账户</div>
+  <div class="tab" onclick="Page.setAccount('consume_points',this)">消费积分账户</div>
+</div>
+
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:60px">ID</th><th style="width:150px">账户变动时间</th><th>账户变动原因</th><th style="width:100px">可用资金</th><th style="width:100px">冻结资金</th><th style="width:100px">等级积分</th><th style="width:100px">消费积分</th><th style="width:100px">关联会员</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="8">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg" id="pg"></div>
+</div>
+<div class="t" id="toast"></div>
+<script>
+function Fchg(v){
+  if(!v || v==='0.00' || v==='0') return '<span style="color:#ccc">'+v+'</span>';
+  if(v.indexOf('+')===0) return '<span class="chg-pos">'+v+'</span>';
+  if(v.indexOf('-')===0) return '<span class="chg-neg">'+v+'</span>';
+  return v;
+}
+
+var Page={
+  api: '/api/member-account-log',
+  data:[], p:1, ps:15, account:'all',
+  load:function(){
+    var self=this;
+    fetch(this.api).then(function(r){return r.json()}).then(function(d){
+      self.data=d.data||[];
+      // 自动汇总第一个有余额的会员
+      var m=document.querySelector('[data-account-user]');
+      self.updateSummary();
+      self.rd();
+    }).catch(function(){self.ts('加载失败','err')});
+  },
+  updateSummary:function(){
+    // 按 user_id 聚合
+    var byUser={};
+    this.data.forEach(function(r){
+      if(!byUser[r.user_id]) byUser[r.user_id]={username:r.username, fund:0, frozen:0, lv:0, cp:0};
+      var u=byUser[r.user_id];
+      if(r.change){
+        var v=parseFloat(r.change);
+        if(r.account==='fund') u.fund+=v;
+        else if(r.account==='frozen') u.frozen+=v;
+        else if(r.account==='level_points') u.lv+=v;
+        else if(r.account==='consume_points') u.cp+=v;
+      }
+    });
+    // 取第一个会员显示
+    var uids=Object.keys(byUser).sort(function(a,b){return b-a});
+    if(uids.length){
+      var u=byUser[uids[0]];
+      document.getElementById('summaryBox').style.display='';
+      document.getElementById('sumTitle').innerHTML='当前会员：<b>'+u.username+'</b>（ID: '+uids[0]+'）';
+      document.getElementById('sFund').textContent='¥'+u.fund.toFixed(2);
+      document.getElementById('sFrozen').textContent='¥'+u.frozen.toFixed(2);
+      document.getElementById('sLv').textContent=u.lv;
+      document.getElementById('sCp').textContent=u.cp;
+    }
+  },
+  setAccount(a,el){
+    this.account=a;
+    document.querySelectorAll('.tabs .tab').forEach(function(t){t.classList.remove('a')});
+    if(el) el.classList.add('a');
+    this.p=1;this.rd();
+  },
+  rd:function(){
+    var list=this.data;
+    if(this.account!=='all'){
+      list=this.data.filter(function(r){return r.account===Page.account});
+    }
+    var st=(this.p-1)*this.ps;
+    var rs=list.slice(st,st+this.ps);
+    var tb=document.getElementById('tbody');
+    if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="8">暂无数据</td></tr>'}
+    else{
+      var h='';
+      for(var i=0;i<rs.length;i++){
+        var r=rs[i];h+='<tr>';
+        h+='<td>'+(r.id||'-')+'</td>';
+        h+='<td>'+(r.time||'-')+'</td>';
+        h+='<td>'+(r.reason||'-')+'</td>';
+        h+='<td>'+(r.account==='fund'?Fchg(r.change):'<span style="color:#ccc">0.00</span>')+'</td>';
+        h+='<td>'+(r.account==='frozen'?Fchg(r.change):'<span style="color:#ccc">0.00</span>')+'</td>';
+        h+='<td>'+(r.account==='level_points'?Fchg(r.change):'<span style="color:#ccc">0</span>')+'</td>';
+        h+='<td>'+(r.account==='consume_points'?Fchg(r.change):'<span style="color:#ccc">0</span>')+'</td>';
+        h+='<td>'+(r.username||'-')+'</td></tr>';
+      }
+      tb.innerHTML=h;
+    }
+    var t=list.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+    document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+    var pgh='';
+    for(var j=1;j<=pg;j++){ pgh+='<button class="pb '+(j===this.p?'a':'')+'" onclick="Page.go('+j+')">'+j+'</button>'; }
+    document.getElementById('pg').innerHTML=pgh;
+  },
+  go:function(n){this.p=n;this.rd()},
+  adjust:function(){alert('调节会员账户 - 弹窗表单')},
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+</script>
+</body>
+</html>
