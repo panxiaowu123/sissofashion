@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>热销商品 - 管理中心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}
+.t.ok{background:#27ae60}
+.t.info{background:#41A5E1}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>🔥</i> 热销商品 <small>销量排行榜</small></h2>
+  <div class="tb">
+    <button class="btn btn-p" onclick="Page.act('新建')">+ 新建</button>
+    <button class="btn" onclick="Page.act('导出')">📥 导出</button>
+  </div>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:40px"></th><th style="width:60px">排名</th><th style="width:250px">商品名称</th><th style="width:100px">分类</th><th style="width:80px">销量</th><th style="width:160px">操作</th><th style="width:160px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="6">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg">
+    <button class="pb" onclick="if(Page.p>1){Page.p--;Page.rd()}">上一页</button>
+    <button class="pb a">1</button>
+    <button class="pb" onclick="Page.p++;Page.rd()">下一页</button>
+  </div>
+</div>
+<div class="t" id="toast"></div>
+<script>
+var Page={ck:'p_stats-hot',data:[],p:1,ps:15,
+load:function(){
+  var s=localStorage.getItem(this.ck);
+  if(s){this.data=JSON.parse(s)}else{
+    var data=[];(function(){var row={};row.id=1;row.rank=10;row.title='值1';row.cat=['分类A','分类B','分类C'][1%3];row.sales=10;data.push(row);})();
+      (function(){var row={};row.id=2;row.rank=20;row.title='值2';row.cat=['分类A','分类B','分类C'][2%3];row.sales=20;data.push(row);})();
+      (function(){var row={};row.id=3;row.rank=30;row.title='值3';row.cat=['分类A','分类B','分类C'][3%3];row.sales=30;data.push(row);})();
+      (function(){var row={};row.id=4;row.rank=40;row.title='值4';row.cat=['分类A','分类B','分类C'][4%3];row.sales=40;data.push(row);})();
+      (function(){var row={};row.id=5;row.rank=50;row.title='值5';row.cat=['分类A','分类B','分类C'][5%3];row.sales=50;data.push(row);})();
+      (function(){var row={};row.id=6;row.rank=60;row.title='值6';row.cat=['分类A','分类B','分类C'][6%3];row.sales=60;data.push(row);})();
+      (function(){var row={};row.id=7;row.rank=70;row.title='值7';row.cat=['分类A','分类B','分类C'][7%3];row.sales=70;data.push(row);})();
+      (function(){var row={};row.id=8;row.rank=80;row.title='值8';row.cat=['分类A','分类B','分类C'][8%3];row.sales=80;data.push(row);})();
+      (function(){var row={};row.id=9;row.rank=90;row.title='值9';row.cat=['分类A','分类B','分类C'][9%3];row.sales=90;data.push(row);})();
+      (function(){var row={};row.id=10;row.rank=100;row.title='值10';row.cat=['分类A','分类B','分类C'][10%3];row.sales=100;data.push(row);})();
+      (function(){var row={};row.id=11;row.rank=110;row.title='值11';row.cat=['分类A','分类B','分类C'][11%3];row.sales=110;data.push(row);})();
+      (function(){var row={};row.id=12;row.rank=120;row.title='值12';row.cat=['分类A','分类B','分类C'][12%3];row.sales=120;data.push(row);})();
+      (function(){var row={};row.id=13;row.rank=130;row.title='值13';row.cat=['分类A','分类B','分类C'][13%3];row.sales=130;data.push(row);})();
+      (function(){var row={};row.id=14;row.rank=140;row.title='值14';row.cat=['分类A','分类B','分类C'][14%3];row.sales=140;data.push(row);})();
+      (function(){var row={};row.id=15;row.rank=150;row.title='值15';row.cat=['分类A','分类B','分类C'][15%3];row.sales=150;data.push(row);})();this.data=data;localStorage.setItem(this.ck,JSON.stringify(data));
+  }
+  this.rd();
+},
+rd:function(){
+  var tb=document.getElementById('tbody');
+  var st=(this.p-1)*this.ps;
+  var rs=this.data.slice(st,st+this.ps);
+  if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="6">暂无数据</td></tr>'}
+  else{
+    var h='';
+    for(var i=0;i<rs.length;i++){
+      var r=rs[i];h+='<tr>';
+      h+='<td><input type="checkbox" class="rc" value="'+r.id+'" /></td>';
+      h+'<td>' + (row.rank||'-') + '</td>' + '<td>' + (row.title||'-') + '</td>' + '<td>' + (row.cat||'-') + '</td>' + '<td>' + (row.sales||'-') + '</td>';
+      h+='<td><button class="bl" onclick="Page.ed('+r.id+')">编辑</button><span style="color:#ddd">|</span><button class="bl d" onclick="Page.dl('+r.id+')">删除</button></td>';
+      h+='</tr>';
+    }
+    tb.innerHTML=h;
+  }
+  var t=this.data.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+  document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+},
+ed:function(id){alert('编辑 ID='+id)},
+dl:function(id){if(!confirm('确认删除?'))return;this.data=this.data.filter(function(r){return r.id!==id});localStorage.setItem(this.ck,JSON.stringify(this.data));this.rd();this.ts('已删除','ok')},
+act:function(n){this.ts(n+' - 需后端','info')},
+ts:function(msg,type){
+  var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+  clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+}
+};
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+</script>
+</body>
+</html>
