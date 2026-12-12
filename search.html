@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="Keywords" content="SISSOFASHION" />
+<meta name="Description" content="SISSOFASHION" />
+<title>搜索结果_SISSOFASHION</title>
+	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+	<meta http-equiv="Pragma" content="no-cache">
+	<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/rss+xml" title="RSS|SISSOFASHION" href="#" />
+	<script type="text/javascript" src="js/common.js"></script>
+<script type="text/javascript" src="js/search-enhanced.js"></script>
+<script type="text/javascript" src="js/auth-modal.js?v7"></script>
+<script type="text/javascript" src="js/i18n.js?v7"></script><script type="text/javascript" src="js/jquery-1.11.3.min.js"></script><script type="text/javascript" src="js/jquery.json.js"></script><script type="text/javascript" src="js/transport_jquery.js"></script><script type="text/javascript" src="js/utils.js"></script><link type="text/css" rel="stylesheet" href="themes/sisso/css/animate.css">
+<link type="text/css" rel="stylesheet" href="themes/sisso/css/swiper.min.css">
+<link type="text/css" rel="stylesheet" href="themes/sisso/css/base.css" />
+<link rel="stylesheet" type="text/css" href="themes/sisso/css/sisso.css"/>
+<script src="themes/sisso/js/html5.js"></script>
+<script src="themes/sisso/js/respond.src.js"></script>
+<script type="text/javascript" src="js/common.js"></script>
+<!--[if IE]>
+	<script type="text/javascript" src="js/html5.js"></script>
+	<script src="themes/sisso/js/respond.src.js"></script>
+<![endif]-->
+</head>
+<body>
+<!-- 顶部 header -->
+<div class="top_bar">
+	<div class="wrap clearfix">
+		<div class="f_l">欢迎来到 SISSOFASHION Jewelry网站！</div>
+		<div class="f_r top_r">
+			<a href="javascript:alert('演示版本 - 请浏览产品目录');">登录</a>
+			<a href="javascript:alert('演示版本 - 注册功能不可用');">注册</a>
+		</div>
+	</div>
+</div>
+<header>
+	<div class="wrap clearfix">
+		<div class="logo"><a href="index.html"><img src="themes/sisso/images/logo.png" alt="SISSOFASHION"></a></div>
+		<div class="hd">
+			<ul class="clearfix">
+				<li class="active"><a href="index.html">首页</a></li>
+				<li><a href="#">产品中心<i class="fa fa-angle-down"></i></a>
+					<div class="sub-nav">
+						<div class="wrap">
+							<ul>
+								<li><a href="category-75.html">耳环</a></li>
+								<li><a href="category-22.html">戒指</a></li>
+								<li><a href="category-77.html">手镯</a></li>
+								<li><a href="category-17.html">项链</a></li>
+								<li><a href="category-67.html">胸针</a></li>
+								<li><a href="category-26.html">梳子</a></li>
+								<li><a href="category-80.html">发夹</a></li>
+								<li><a href="category-68.html">链子</a></li>
+								<li><a href="category-91.html">组合套装</a></li>
+							</ul>
+						</div>
+					</div>
+				</li>
+				<li><a href="tansuo.html">探索发现</a></li>
+				<li><a href="songli.html">送礼推荐</a></li>
+				<li><a href="vip.html">会员优选</a></li>
+				<li><a href="#">联系方式<i class="fa fa-angle-down"></i></a>
+					<div class="sub-nav">
+						<div class="wrap">
+							<ul>
+								<li><a href="contactus.html">联系方式</a></li>
+								<li><a href="bussniss.html">代理招商</a></li>
+								<li><a href="joinus.html">加入我们</a></li>
+							</ul>
+						</div>
+					</div>
+				</li>
+			</ul>
+		</div>
+		<div class="search-cart">
+			<form id="searchForm" name="searchForm" method="get" action="search.html">
+				<input name="keywords" type="text" id="keyword" value="" placeholder="搜索您喜欢的产品" />
+				<button type="submit"><i class="icon-search"></i></button>
+			</form>
+			<a href="javascript:alert('演示版本 - 购物车功能不可用');"><i class="icon-cart"></i><span>购物车</span></a>
+			<a href="javascript:alert('演示版本 - 收藏功能不可用');"><i class="icon-like"></i></a>
+		</div>
+	</div>
+</header>
+
+<!-- 页面 banner -->
+<div class="page-banner">
+	<img src="themes/sisso/images/banner_pro.jpg" alt="">
+</div>
+
+<!-- 搜索结果主体 -->
+<div class="search-result" style="padding: 50px 0 80px;">
+	<div class="wrap">
+		<div class="page-title" style="margin-bottom: 30px;">
+			<h2 id="page-title-h2" style="font-weight: normal; font-size: 24px; color: #333;">搜索结果</h2>
+			<p style="color: #999; margin-top: 10px;" id="search-summary"></p>
+		</div>
+		<script>
+		// 同步检查 URL 参数 intro=new/hot/best —— 立即更新顶部区域（零延迟）
+		(function(){
+			var params = new URLSearchParams(window.location.search);
+			var intro = params.get('intro');
+			if (intro === 'new' || intro === 'hot' || intro === 'best') {
+				var labels = { new: '新品展示', hot: '热销商品', best: '精品推荐' };
+				var label = labels[intro];
+				var h2 = document.getElementById('page-title-h2');
+				var sm = document.getElementById('search-summary');
+				var hk = document.querySelector('.hot-keywords');
+				var nr = document.getElementById('no-result');
+				if (h2) h2.textContent = label;
+				if (sm) sm.innerHTML = '加载中...';
+				if (hk) hk.style.display = 'none';
+				if (nr) nr.style.display = 'none';
+				window.__sissoIntroLabel = label;
+				window.__sissoIntro = intro;
+			}
+		})();
+		</script>
+		
+		<!-- 热门搜索词 -->
+		<div class="hot-keywords" style="margin-bottom: 30px;">
+			<span style="color: #999; margin-right: 10px;">热门搜索：</span>
+			<a href="search.html?keywords=%E8%80%B3%E7%8E%AF" style="color: #B1945C; margin-right: 15px;">耳环</a>
+			<a href="search.html?keywords=%E6%88%92%E6%8C%87" style="color: #B1945C; margin-right: 15px;">戒指</a>
+			<a href="search.html?keywords=%E6%89%8B%E9%93%96" style="color: #B1945C; margin-right: 15px;">手镯</a>
+			<a href="search.html?keywords=%E5%87%89%E9%93%BE" style="color: #B1945C; margin-right: 15px;">项链</a>
+			<a href="search.html?keywords=%E8%83%B8%E9%92%88" style="color: #B1945C; margin-right: 15px;">胸针</a>
+			<a href="search.html?keywords=%E7%BB%84%E5%90%88%E5%A5%97%E8%A3%85" style="color: #B1945C; margin-right: 15px;">组合套装</a>
+			<a href="search.html?keywords=%E9%85%B8%E9%85%B8" style="color: #B1945C; margin-right: 15px;">醋酸</a>
+			<a href="search.html?keywords=%E6%96%87%E5%85%B7" style="color: #B1945C;">文具</a>
+		</div>
+		
+		<!-- 结果列表 -->
+		<div class="productslist">
+			<ul class="row" id="result-list">
+				<!-- 动态填充 -->
+			</ul>
+		</div>
+		
+		<!-- 无结果提示 -->
+		<div id="no-result" style="display:none; text-align:center; padding:80px 20px; color:#999;">
+			<div style="font-size:60px; margin-bottom:20px;">🔍</div>
+			<p style="font-size:16px;">抱歉，没有找到相关产品</p>
+			<p style="margin-top:10px; font-size:14px;">试试其他关键词，或浏览我们的<span style="color:#B1945C;"><a href="index.html">首页</a></span></p>
+		</div>
+	</div>
+</div>
+
+<!-- 底部 footer -->
+<footer>
+	<div class="wrap">
+		<div class="hd" style="padding: 50px 0;">
+			<div class="col" style="width:30%; float:left;">
+				<h3 style="font-weight:normal; margin-bottom:20px;">关于 SISSOFASHION</h3>
+				<p style="color:#666; line-height:1.8;">SISSOFASHION 以个性时尚able的方式倾诉关于你的Story，唤起你所爱的人与事物、美好的回忆。</p>
+			</div>
+			<div class="col" style="width:30%; float:left;">
+				<h3 style="font-weight:normal; margin-bottom:20px;">快速导航</h3>
+				<ul style="list-style:none; padding:0;">
+					<li><a href="index.html" style="color:#666;">首页</a></li>
+					<li><a href="tansuo.html" style="color:#666;">探索发现</a></li>
+					<li><a href="songli.html" style="color:#666;">送礼推荐</a></li>
+					<li><a href="contactus.html" style="color:#666;">Contact</a></li>
+				</ul>
+			</div>
+			<div class="col" style="width:40%; float:left;">
+				<h3 style="font-weight:normal; margin-bottom:20px;">订阅We</h3>
+				<p style="color:#666; margin-bottom:15px;">订阅获取最新产品信息和优惠活动</p>
+				<form onsubmit="alert('演示版本 - 订阅功能不可用');return false;">
+					<input type="email" placeholder="输入您的邮箱" style="padding:8px 15px; border:1px solid #ddd; width:200px; outline:none;" />
+					<button type="submit" style="padding:8px 20px; background:#B1945C; color:#fff; border:none; cursor:pointer;">订阅</button>
+				</form>
+			</div>
+		</div>
+	</div>
+	<div class="bd" style="border-top:1px solid #ddd; padding:20px 0; text-align:center; color:#999;">
+		<p>© 2024 SISSOFASHION 版权所有 | 本站仅为演示用途</p>
+	</div>
+</footer>
+
+<script>
+// 从 URL 获取搜索关键词
+function getQueryParam(name) {
+    var url = new URL(window.location.href);
+    return url.searchParams.get(name) || '';
+}
+
+// 产品数据（内嵌，避免 fetch 跨域问题）
+var PRODUCTS = [
+{"Id":"164","Name":"饰品箱包服饰配件防滑眼镜链醋酸板材链子_链子_眼镜配饰类","Img":"images/202204/goods_img/164_P_1650224884098.jpg","Price":"79","File":"product-164.html"},
+{"Id":"165","Name":"长条形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/165_P_1650224933525.jpg","Price":"89","File":"product-165.html"},
+{"Id":"167","Name":"新款G形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/167_P_1650224994594.jpg","Price":"69","File":"product-167.html"},
+{"Id":"168","Name":"新款钻石形菱形耳环醋酸板材耳环耳钉_耳环_穿戴类别","Img":"images/202204/goods_img/168_P_1650225044753.jpg","Price":"79","File":"product-168.html"},
+{"Id":"169","Name":"圆形+方形组合珍珠耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/169_P_1650225414193.jpg","Price":"109","File":"product-169.html"},
+{"Id":"170","Name":"圆形不规则形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/170_P_1650225557657.jpg","Price":"89","File":"product-170.html"},
+{"Id":"171","Name":"三角形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/171_P_1650225619724.jpg","Price":"79","File":"product-171.html"},
+{"Id":"172","Name":"椭圆形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/172_P_1650225671459.jpg","Price":"89","File":"product-172.html"},
+{"Id":"173","Name":"几何方形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/173_P_1650225728599.jpg","Price":"79","File":"product-173.html"},
+{"Id":"174","Name":"不规则多边形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/174_P_1650225774083.jpg","Price":"89","File":"product-174.html"},
+{"Id":"175","Name":"大圆形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/175_P_1650225821214.jpg","Price":"99","File":"product-175.html"},
+{"Id":"176","Name":"中圆形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/176_P_1650225879312.jpg","Price":"89","File":"product-176.html"},
+{"Id":"177","Name":"小圆形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/177_P_1650225935432.jpg","Price":"79","File":"product-177.html"},
+{"Id":"178","Name":"水滴形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/178_P_1650225995934.jpg","Price":"89","File":"product-178.html"},
+{"Id":"179","Name":"花朵形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/179_P_1650226054265.jpg","Price":"99","File":"product-179.html"},
+{"Id":"180","Name":"蝴蝶形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/180_P_1650226114529.jpg","Price":"109","File":"product-180.html"},
+{"Id":"181","Name":"五角星耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/181_P_1650226175951.jpg","Price":"99","File":"product-181.html"},
+{"Id":"182","Name":"心形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/182_P_1650226234177.jpg","Price":"89","File":"product-182.html"},
+{"Id":"183","Name":"新月形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/183_P_1650226293127.jpg","Price":"89","File":"product-183.html"},
+{"Id":"184","Name":"十字形耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/184_P_1650226352862.jpg","Price":"79","File":"product-184.html"},
+{"Id":"185","Name":"动物造型耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/185_P_1650226415081.jpg","Price":"109","File":"product-185.html"},
+{"Id":"186","Name":"字母造型耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/186_P_1650226474956.jpg","Price":"99","File":"product-186.html"},
+{"Id":"188","Name":"水果造型耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/188_P_1650226594528.jpg","Price":"89","File":"product-188.html"},
+{"Id":"189","Name":"卡通造型耳环醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202204/goods_img/189_P_1650226654684.jpg","Price":"99","File":"product-189.html"},
+{"Id":"191","Name":"圆形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/191_P_1650226774819.jpg","Price":"69","File":"product-191.html"},
+{"Id":"192","Name":"方形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/192_P_1650226834584.jpg","Price":"69","File":"product-192.html"},
+{"Id":"193","Name":"椭圆形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/193_P_1650226894447.jpg","Price":"79","File":"product-193.html"},
+{"Id":"194","Name":"水滴形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/194_P_1650226954522.jpg","Price":"79","File":"product-194.html"},
+{"Id":"195","Name":"花朵形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/195_P_1650227014659.jpg","Price":"89","File":"product-195.html"},
+{"Id":"196","Name":"心形戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/196_P_1650227074562.jpg","Price":"79","File":"product-196.html"},
+{"Id":"197","Name":"几何戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/197_P_1650227134521.jpg","Price":"89","File":"product-197.html"},
+{"Id":"198","Name":"动物造型戒指醋酸板材戒指_戒指_穿戴类别","Img":"images/202204/goods_img/198_P_1650227194524.jpg","Price":"99","File":"product-198.html"},
+{"Id":"199","Name":"手镯醋酸板材手镯_手镯_穿戴类别","Img":"images/202204/goods_img/199_P_1650227254721.jpg","Price":"109","File":"product-199.html"},
+{"Id":"200","Name":"宽手镯醋酸板材手镯_手镯_穿戴类别","Img":"images/202204/goods_img/200_P_1650227314562.jpg","Price":"119","File":"product-200.html"},
+{"Id":"201","Name":"细手镯醋酸板材手镯_手镯_穿戴类别","Img":"images/202204/goods_img/201_P_1650227374562.jpg","Price":"99","File":"product-201.html"},
+{"Id":"202","Name":"手链醋酸板材手链_手镯_穿戴类别","Img":"images/202204/goods_img/202_P_1650227434562.jpg","Price":"89","File":"product-202.html"},
+{"Id":"203","Name":"项链醋酸板材项链_项链_穿戴类别","Img":"images/202204/goods_img/203_P_1650227494562.jpg","Price":"119","File":"product-203.html"},
+{"Id":"204","Name":"短项链醋酸板材项链_项链_穿戴类别","Img":"images/202204/goods_img/204_P_1650227554562.jpg","Price":"109","File":"product-204.html"},
+{"Id":"205","Name":"长项链醋酸板材项链_项链_穿戴类别","Img":"images/202204/goods_img/205_P_1650227614562.jpg","Price":"129","File":"product-205.html"},
+{"Id":"206","Name":"胸针醋酸板材胸针_胸针_穿戴类别","Img":"images/202204/goods_img/206_P_1650227674562.jpg","Price":"69","File":"product-206.html"},
+{"Id":"207","Name":"动物造型胸针醋酸板材胸针_胸针_穿戴类别","Img":"images/202204/goods_img/207_P_1650227734562.jpg","Price":"79","File":"product-207.html"},
+{"Id":"208","Name":"花朵造型胸针醋酸板材胸针_胸针_穿戴类别","Img":"images/202204/goods_img/208_P_1650227794562.jpg","Price":"79","File":"product-208.html"},
+{"Id":"209","Name":"发夹醋酸板材发夹_发夹_穿戴类别","Img":"images/202204/goods_img/209_P_1650227854562.jpg","Price":"59","File":"product-209.html"},
+{"Id":"210","Name":"宽发夹醋酸板材发夹_发夹_穿戴类别","Img":"images/202204/goods_img/210_P_1650227914562.jpg","Price":"69","File":"product-210.html"},
+{"Id":"211","Name":"窄发夹醋酸板材发夹_发夹_穿戴类别","Img":"images/202204/goods_img/211_P_1650227974562.jpg","Price":"59","File":"product-211.html"},
+{"Id":"212","Name":"梳子醋酸板材梳子_梳子_工艺品类","Img":"images/202204/goods_img/212_P_1650228034562.jpg","Price":"89","File":"product-212.html"},
+{"Id":"213","Name":"宽齿梳醋酸板材梳子_梳子_工艺品类","Img":"images/202204/goods_img/213_P_1650228094562.jpg","Price":"99","File":"product-213.html"},
+{"Id":"214","Name":"细齿梳醋酸板材梳子_梳子_工艺品类","Img":"images/202204/goods_img/214_P_1650228154562.jpg","Price":"89","File":"product-214.html"},
+{"Id":"215","Name":"便携镜醋酸板材镜子_镜子_工艺品类","Img":"images/202204/goods_img/215_P_1650228214562.jpg","Price":"79","File":"product-215.html"},
+{"Id":"216","Name":"台式镜醋酸板材镜子_镜子_工艺品类","Img":"images/202204/goods_img/216_P_1650228274562.jpg","Price":"99","File":"product-216.html"},
+{"Id":"217","Name":"螺丝刀醋酸板材螺丝刀_螺丝刀_工艺品类","Img":"images/202204/goods_img/217_P_1650228334562.jpg","Price":"49","File":"product-217.html"},
+{"Id":"218","Name":"笔醋酸板材笔_笔_工艺品类","Img":"images/202204/goods_img/218_P_1650228394562.jpg","Price":"89","File":"product-218.html"},
+{"Id":"219","Name":"醋酸笔醋酸板材笔_笔_工艺品类","Img":"images/202204/goods_img/219_P_1650228454562.jpg","Price":"99","File":"product-219.html"},
+{"Id":"221","Name":"眼镜盒醋酸板材眼镜盒_眼镜盒_工艺品类","Img":"images/202204/goods_img/221_P_1650228574562.jpg","Price":"119","File":"product-221.html"},
+{"Id":"222","Name":"手机链醋酸板材手机链_手机链_工艺品类","Img":"images/202204/goods_img/222_P_1650228634562.jpg","Price":"69","File":"product-222.html"},
+{"Id":"225","Name":"圆形撞色不规则图案醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202305/goods_img/225_P_1684284248791.jpg","Price":"128","File":"product-225.html"},
+{"Id":"226","Name":"几何形状醋酸板材耳环配S925银针_耳环_穿戴类别","Img":"images/202305/goods_img/226_P_1684286325410.jpg","Price":"138","File":"product-226.html"},
+{"Id":"228","Name":"醋酸板材戒指_戒指_穿戴类别","Img":"images/202305/goods_img/228_P_1684286595410.jpg","Price":"98","File":"product-228.html"},
+{"Id":"229","Name":"醋酸板材手镯_手镯_穿戴类别","Img":"images/202305/goods_img/229_P_1684286655410.jpg","Price":"148","File":"product-229.html"},
+{"Id":"236","Name":"圆形醋酸纤维板环保基材料时尚中性款戒指_戒指_穿戴类别","Img":"images/202404/goods_img/236_P_1713132543976.jpg","Price":"168","File":"product-236.html"},
+{"Id":"242","Name":"醋酸板材组合套装_组合套装","Img":"images/202404/goods_img/242_P_1713132543976.jpg","Price":"299","File":"product-242.html"},
+{"Id":"243","Name":"醋酸板材手链_手镯","Img":"images/202404/goods_img/243_P_1713132543976.jpg","Price":"128","File":"product-243.html"},
+{"Id":"244","Name":"醋酸板材项链_项链","Img":"images/202404/goods_img/244_P_1713132543976.jpg","Price":"158","File":"product-244.html"},
+{"Id":"245","Name":"醋酸板材胸针_胸针","Img":"images/202404/goods_img/245_P_1713132543976.jpg","Price":"88","File":"product-245.html"},
+{"Id":"246","Name":"醋酸板材发夹_发夹","Img":"images/202404/goods_img/246_P_1713132543976.jpg","Price":"78","File":"product-246.html"},
+{"Id":"247","Name":"醋酸板材梳子_梳子","Img":"images/202404/goods_img/247_P_1713132543976.jpg","Price":"98","File":"product-247.html"},
+{"Id":"248","Name":"醋酸板材螺丝刀_螺丝刀","Img":"images/202404/goods_img/248_P_1713132543976.jpg","Price":"58","File":"product-248.html"},
+{"Id":"249","Name":"醋酸板材笔_笔","Img":"images/202404/goods_img/249_P_1713132543976.jpg","Price":"108","File":"product-249.html"},
+{"Id":"250","Name":"醋酸板材眼镜盒_眼镜盒","Img":"images/202404/goods_img/250_P_1713132543976.jpg","Price":"138","File":"product-250.html"},
+{"Id":"254","Name":"醋酸笔_笔_工艺品类","Img":"images/202511/goods_img/254_P_1763944704345.png","Price":"106","File":"product-254.html"},
+{"Id":"255","Name":"醋酸笔_笔_工艺品类","Img":"images/202511/goods_img/254_P_1763944704345.png","Price":"106","File":"product-255.html"}
+];
+
+// 执行搜索
+function doSearch() {
+    var keyword = getQueryParam('keywords').trim();
+    var list = document.getElementById('result-list');
+    var summary = document.getElementById('search-summary');
+    var noResult = document.getElementById('no-result');
+    var searchInput = document.getElementById('keyword');
+    
+    // 设置搜索框的值
+    if (searchInput) searchInput.value = keyword;
+    
+    list.innerHTML = '';
+    
+    if (!keyword) {
+        // 没有关键词 - 显示全部
+        summary.innerHTML = '<span style="color:#B1945C;">全部产品</span> - 共 ' + PRODUCTS.length + ' 件';
+        renderResults(PRODUCTS);
+        return;
+    }
+    
+    summary.innerHTML = '搜索 "<span style="color:#B1945C;">' + keyword + '</span>" 的结果：';
+    
+    // 筛选
+    var results = PRODUCTS.filter(function(p) {
+        return p.Name.toLowerCase().indexOf(keyword.toLowerCase()) !== -1 ||
+               p.Name.indexOf(keyword) !== -1;
+    });
+    
+    summary.innerHTML += '共找到 <span style="color:#B1945C;">' + results.length + '</span> 件产品';
+    
+    if (results.length === 0) {
+        noResult.style.display = 'block';
+    } else {
+        noResult.style.display = 'none';
+        renderResults(results);
+    }
+}
+
+// 渲染结果（产品中心格式：跟 category 页面完全一致）
+function renderResults(products, introLabel) {
+    // 清空旧卡片（保留 ul.row 容器）
+    var list = document.getElementById('result-list');
+    if (!list) return;
+    list.className = 'row'; // 改成 category 页面的 row 类
+    list.innerHTML = '';
+
+    var noResult = document.getElementById('no-result');
+
+    products.forEach(function(p) {
+        // 兼容新旧字段
+        var pid = p.id || (p.File ? parseInt(p.File.match(/product-(\d+)/)?.[1] || 0) : 0);
+        var file = p.File || ('product-' + pid + '.html');
+        var img = p.image_square || p.image || p.Img || '';
+        var name = p.title || p.Name || '';
+        var price = p.price || p.Price || '';
+        var market = p.market_price || price;
+        var points = Math.round(parseFloat(price) * 10) + 'Points';
+
+        // 清理名称 - 去掉分类后缀
+        var cleanName = name.replace(/_[^_]+$/, '').replace(/_[^_]+$/, '');
+
+        var li = document.createElement('li');
+        li.className = 'col col-4 wow fadeInUp50';
+        li.innerHTML =
+            '<div class="item">' +
+                '<div class="img">' +
+                    '<i class="icon-like btn-like" onclick="_authCollect(' + pid + ');"></i>' +
+                    '<span><a href="' + file + '" title="' + name + '"><img src="' + img + '" alt="' + name + '"></a></span>' +
+                    '<div class="style-all"> </div>' +
+                '</div>' +
+                '<div class="info">' +
+                    '<h2><a href="' + file + '">' + cleanName + '</a></h2>' +
+                    '<div class="if-ft">' +
+                        '<div class="price"><span class="normal">' + market + ' CNY</span> <span class="now" id="price' + pid + '">' + price + ' CNY</span></div>' +
+                        '<div class="cores">' +
+                            points +
+                            '<a href="javascript:;" class="btn-tips"><i class="tips">?</i>' +
+                                '<div class="tips-bar">1元=10积分</div>' +
+                            '</a>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        list.appendChild(li);
+    });
+
+    // 更新标题和副标题
+    var titleH2 = document.getElementById('page-title-h2');
+    var summary = document.getElementById('search-summary');
+    if (introLabel) {
+        if (titleH2) titleH2.textContent = introLabel;
+        if (summary) summary.innerHTML = '共 <span style="color:#B1945C;">' + products.length + '</span> 件商品';
+        // 隐藏热门搜索词
+        var hotKw = document.querySelector('.hot-keywords');
+        if (hotKw) hotKw.style.display = 'none';
+    } else {
+        // 普通搜索：不隐藏热门搜索词
+        if (summary) summary.innerHTML = '共找到 <span style="color:#B1945C;">' + products.length + '</span> 件产品';
+    }
+
+    // 空提示
+    if (noResult) {
+        if (products.length === 0) {
+            noResult.style.display = 'block';
+            if (introLabel) {
+                noResult.innerHTML = '<div style="font-size:60px; margin-bottom:20px;">📦</div>' +
+                    '<p style="font-size:16px;">还没有' + introLabel + '</p>' +
+                    '<p style="margin-top:10px; font-size:14px;">请等待后台添加，或浏览我们的<span style="color:#B1945C;"><a href="index.html">首页</a></span></p>';
+            }
+        } else {
+            noResult.style.display = 'none';
+        }
+    }
+}
+
+// 根据 URL 参数 intro=new/hot/best 从后端 API 加载
+// 顶部标题区已由 inline script 同步更新，这里只负责拉数据渲染
+function loadIntroProducts(intro) {
+    var label = window.__sissoIntroLabel || { new: '新品展示', hot: '热销商品', best: '精品推荐' }[intro];
+
+    fetch('api/products?intro=' + intro)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.code === 0 && data.data && data.data.length > 0) {
+                renderResults(data.data, label);
+            } else {
+                renderResults([], label);
+            }
+        })
+        .catch(function(err) {
+            console.error('loadIntroProducts error:', err);
+            renderResults([], label);
+        });
+}
+
+// 自动执行
+document.addEventListener('DOMContentLoaded', function() {
+    // 同步 inline script 已设置了 window.__sissoIntro
+    if (window.__sissoIntro) {
+        loadIntroProducts(window.__sissoIntro);
+    } else {
+        doSearch();
+    }
+});
+</script>
+</body>
+</html>
