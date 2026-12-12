@@ -1,0 +1,12 @@
+网站后台管理系统：http://localhost:8080/admin.html
+管理员账号：manager
+密码：manager2022
+
+
+
+Sisso 后台管理
+http://sissofashion.com/admin
+账号：manager
+密码：manager2022
+
+
