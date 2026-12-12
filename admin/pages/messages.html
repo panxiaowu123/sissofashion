@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>留言管理 - 管理中心</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.btn-d{background:#e74c3c;border-color:#e74c3c;color:#fff}
+.btn-d:hover{background:#c0392b;color:#fff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.sb{padding:8px 18px;border-bottom:1px solid #f0f0f0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff}
+.sb label{color:#888;font-size:12px}
+.sb select,.sb input{border:1px solid #ddd;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit}
+.sb input[type=text]{width:180px}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}
+.t.ok{background:#27ae60}
+.t.info{background:#41A5E1}
+.sb2{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px}
+.sb2.pending{background:#fff3e0;color:#e67e22}
+.sb2.processing{background:#e3f2fd;color:#2980b9}
+.sb2.completed{background:#e8f5e9;color:#27ae60}
+.sb2.refund{background:#ffebee;color:#c0392b}
+.sb2.cancelled{background:#f5f5f5;color:#999}
+.sb2.normal{background:#e8f5e9;color:#27ae60}
+.sb2.frozen{background:#ffebee;color:#c0392b}
+.sb2.on{background:#e8f5e9;color:#27ae60}
+.sb2.off{background:#f5f5f5;color:#999}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>💬</i> 留言管理 <small>客户留言/反馈</small></h2>
+  <div class="tb"></div>
+</div>
+<div class="sb">
+  <label>关键字</label>
+  <input type="text" id="kw" placeholder="搜索...">
+  <button class="btn btn-p" onclick="Page.rd()">🔍 搜索</button>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:40px"><input type="checkbox" id="ckall"></th><th style="width:50px">ID</th><th style="width:120px">来自</th><th style="width:150px">主题</th><th>内容</th><th style="width:140px">时间</th><th style="width:70px">状态</th><th style="width:160px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="8">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg" id="pg"></div>
+</div>
+<div class="t" id="toast"></div>
+<script>
+// === 通用格式化函数 ===
+function Fprice(r){ return (r==null||r==='-')?'-':'<span style="color:#e74c3c;font-weight:bold">¥'+r+'</span>' }
+function Fthumb(r){ return r?'<img src="'+r+'" style="width:40px;height:40px;object-fit:corer;border:1px solid #eee;border-radius:3px;background:#f5f5f5">':'<span style="color:#ccc">无图</span>' }
+function Fenabled(r){ var s=r?'on':'off';var t=r?'启用':'禁用';return '<span class="sb2 '+s+'">'+t+'</span>' }
+function Fstatus(r){ var m={pending:'待发货',processing:'处理中',completed:'已完成',refund:'退款中',cancelled:'已取消',normal:'正常',frozen:'已冻结'};var c=['pending','processing','completed','refund','cancelled','normal','frozen'].indexOf(v)>=0?v:'pending';return '<span class="sb2 '+c+'">'+(m[v]||v)+'</span>' }
+function Flevel(v){ var c={'普通会员':'#95a5a6','黄金会员':'#f39c12','VIP会员':'#41A5E1','钻石会员':'#9b59b6'};return '<span style="color:'+(c[v]||'#666')+';font-weight:bold">'+v+'</span>' }
+function Fpos(r){ var m={1:'首页主Banner',2:'首页侧边Banner',3:'商品页Banner',4:'分类页Banner'};return m[v]||'位置'+v }
+function Ftype(v,m){ return m[v]||v }
+
+var Page={
+  api: '/api/messages',
+  data:[], p:1, ps:15,
+  load:function(){
+    var self=this;
+    fetch(this.api).then(function(r){return r.json()}).then(function(d){
+      self.data=d.data||[];self.rd();
+    }).catch(function(){self.ts('加载失败','err')});
+  },
+  rd:function(){
+    var kw=(document.getElementById('kw').value||'').toLowerCase();
+    var list=this.data;
+    if(kw){
+      list=this.data.filter(function(r){
+        for(var k in r){
+          if(String(r[k]).toLowerCase().indexOf(kw)>=0)return true;
+        }
+        return false;
+      });
+    }
+    var st=(this.p-1)*this.ps;
+    var rs=list.slice(st,st+this.ps);
+    var tb=document.getElementById('tbody');
+    var self=this;
+    if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="8">暂无数据</td></tr>'}
+    else{
+      var h='';
+      for(var i=0;i<rs.length;i++){
+        var r=rs[i];h+='<tr>';
+        h+='<td><input type="checkbox" class="rc" value="'+(r.id||'')+'"></td>';
+    h+='<td>'+(r['id']==null||r['id']===''?'-':r['id'])+'</td>';
+    h+='<td>'+(r['from']==null||r['from']===''?'-':r['from'])+'</td>';
+    h+='<td>'+(r['subject']==null||r['subject']===''?'-':r['subject'])+'</td>';
+    h+='<td>'+(r['content']==null||r['content']===''?'-':r['content'])+'</td>';
+    h+='<td>'+(r['time']==null||r['time']===''?'-':r['time'])+'</td>';
+    h+='<td>'+(v==='unread'?'<span class="sb2 pending">未读</span>':(v==='replied'?'<span class="sb2 completed">已回复</span>':'<span class="sb2 processing">已读</span>'))+'</td>';
+
+        h+='<td>'+self.actHtml(r)+'</td></tr>';
+      }
+      tb.innerHTML=h;
+    }
+    var t=list.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+    document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+    var pgh='';
+    for(var j=1;j<=pg;j++){
+      pgh+='<button class="pb '+(j===this.p?'a':'')+'" onclick="Page.go('+j+')">'+j+'</button>';
+    }
+    document.getElementById('pg').innerHTML=pgh;
+  },
+  go:function(n){this.p=n;this.rd()},
+  actHtml:function(r){
+    return '<button class="bl" onclick="Page.ed('+(r.id||0)+')">编辑</button><span style="color:#ddd">|</span><button class="bl d" onclick="Page.dl('+(r.id||0)+')">删除</button>';
+  },
+  ed:function(id){alert('编辑 ID='+id+' - 需要表单弹窗')},
+  add:function(){alert('新建 - 需要表单弹窗')},
+  dl:function(id){
+    if(!confirm('确认删除 ID='+id+'?'))return;
+    var url=this.api.replace(/\/$/,'')+'/delete';
+    var self=this;
+    fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.code===0){self.ts('已删除','ok');self.load()}else{self.ts(d.msg||'删除失败','err')}
+      }).catch(function(){self.ts('网络错误','err')});
+  },
+  ts:function(msg,type){
+    var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+  }
+};
+document.getElementById('ckall').addEventListener('change',function(){
+  document.querySelectorAll('.rc').forEach(function(c){c.checked=this.checked}.bind(this));
+});
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+
+</script>
+</body>
+</html>
