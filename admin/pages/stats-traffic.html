@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>流量分析 - 管理中心</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei",Arial,sans-serif;color:#333;background:#f5f6f8;padding:15px}
+.ph{background:#fff;padding:12px 18px;border-radius:4px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center}
+.ph h2{font-size:16px;color:#2c3e50;font-weight:bold}
+.ph h2 i{font-style:normal;font-size:20px;margin-right:6px}
+.ph h2 small{font-size:12px;color:#999;font-weight:normal;margin-left:8px}
+.tb{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:3px;border:1px solid #ddd;background:#fff;color:#444;cursor:pointer;font-size:12px;text-decoration:none}
+.btn:hover{border-color:#41A5E1;color:#41A5E1}
+.btn-p{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.btn-p:hover{background:#3498db;color:#fff}
+.bl{background:none;border:none;color:#41A5E1;cursor:pointer;padding:0 6px;font-size:12px}
+.bl:hover{text-decoration:underline}
+.bl.d{color:#e74c3c}
+.tw{background:#fff;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow-x:auto}
+.dt{width:100%;border-collapse:collapse}
+.dt th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;font-size:12px;border-bottom:2px solid #eaeaea;white-space:nowrap}
+.dt td{padding:10px 12px;border-bottom:1px solid #f0f0f0;font-size:12px}
+.dt tr:hover td{background:#fafbff}
+.dt .er td{text-align:center;padding:50px;color:#bbb}
+.fb2{background:#fff;padding:10px 18px;border-radius:4px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}
+.pg{display:flex;gap:4px}
+.pg .pb{padding:4px 10px;border:1px solid #ddd;background:#fff;border-radius:3px;cursor:pointer;font-size:12px}
+.pg .pb:hover{border-color:#41A5E1;color:#41A5E1}
+.pg .pb.a{background:#41A5E1;border-color:#41A5E1;color:#fff}
+.t{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.t.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t.err{background:#e74c3c}
+.t.ok{background:#27ae60}
+.t.info{background:#41A5E1}
+</style>
+</head>
+<body>
+<div class="ph">
+  <h2><i>📊</i> 流量分析 <small>网站访问流量统计</small></h2>
+  <div class="tb">
+    <button class="btn btn-p" onclick="Page.act('新建')">+ 新建</button>
+    <button class="btn" onclick="Page.act('导出')">📥 导出</button>
+  </div>
+</div>
+<div class="tw">
+  <table class="dt">
+    <thead><tr><th style="width:40px"></th><th style="width:120px">日期</th><th style="width:100px">访客数</th><th style="width:100px">PV</th><th style="width:100px">IP</th><th style="width:160px">操作</th><th style="width:160px">操作</th></tr></thead>
+    <tbody id="tbody"><tr class="er"><td colspan="6">加载中...</td></tr></tbody>
+  </table>
+</div>
+<div class="fb2">
+  <div id="ti">总计 0 条</div>
+  <div class="pg">
+    <button class="pb" onclick="if(Page.p>1){Page.p--;Page.rd()}">上一页</button>
+    <button class="pb a">1</button>
+    <button class="pb" onclick="Page.p++;Page.rd()">下一页</button>
+  </div>
+</div>
+<div class="t" id="toast"></div>
+<script>
+var Page={ck:'p_stats-traffic',data:[],p:1,ps:15,
+load:function(){
+  var s=localStorage.getItem(this.ck);
+  if(s){this.data=JSON.parse(s)}else{
+    var data=[];(function(){var row={};row.id=1;row.date='2024-12-02';row.visitors=10;row.pv=10;row.ip=10;data.push(row);})();
+      (function(){var row={};row.id=2;row.date='2024-12-03';row.visitors=20;row.pv=20;row.ip=20;data.push(row);})();
+      (function(){var row={};row.id=3;row.date='2024-12-04';row.visitors=30;row.pv=30;row.ip=30;data.push(row);})();
+      (function(){var row={};row.id=4;row.date='2024-12-05';row.visitors=40;row.pv=40;row.ip=40;data.push(row);})();
+      (function(){var row={};row.id=5;row.date='2024-12-06';row.visitors=50;row.pv=50;row.ip=50;data.push(row);})();
+      (function(){var row={};row.id=6;row.date='2024-12-07';row.visitors=60;row.pv=60;row.ip=60;data.push(row);})();
+      (function(){var row={};row.id=7;row.date='2024-12-08';row.visitors=70;row.pv=70;row.ip=70;data.push(row);})();
+      (function(){var row={};row.id=8;row.date='2024-12-09';row.visitors=80;row.pv=80;row.ip=80;data.push(row);})();
+      (function(){var row={};row.id=9;row.date='2024-12-10';row.visitors=90;row.pv=90;row.ip=90;data.push(row);})();
+      (function(){var row={};row.id=10;row.date='2024-12-11';row.visitors=100;row.pv=100;row.ip=100;data.push(row);})();
+      (function(){var row={};row.id=11;row.date='2024-12-12';row.visitors=110;row.pv=110;row.ip=110;data.push(row);})();
+      (function(){var row={};row.id=12;row.date='2024-12-13';row.visitors=120;row.pv=120;row.ip=120;data.push(row);})();
+      (function(){var row={};row.id=13;row.date='2024-12-14';row.visitors=130;row.pv=130;row.ip=130;data.push(row);})();
+      (function(){var row={};row.id=14;row.date='2024-12-15';row.visitors=140;row.pv=140;row.ip=140;data.push(row);})();
+      (function(){var row={};row.id=15;row.date='2024-12-16';row.visitors=150;row.pv=150;row.ip=150;data.push(row);})();this.data=data;localStorage.setItem(this.ck,JSON.stringify(data));
+  }
+  this.rd();
+},
+rd:function(){
+  var tb=document.getElementById('tbody');
+  var st=(this.p-1)*this.ps;
+  var rs=this.data.slice(st,st+this.ps);
+  if(rs.length===0){tb.innerHTML='<tr class="er"><td colspan="6">暂无数据</td></tr>'}
+  else{
+    var h='';
+    for(var i=0;i<rs.length;i++){
+      var r=rs[i];h+='<tr>';
+      h+='<td><input type="checkbox" class="rc" value="'+r.id+'" /></td>';
+      h+'<td>' + (row.date||'-') + '</td>' + '<td>' + (row.visitors||'-') + '</td>' + '<td>' + (row.pv||'-') + '</td>' + '<td>' + (row.ip||'-') + '</td>';
+      h+='<td><button class="bl" onclick="Page.ed('+r.id+')">编辑</button><span style="color:#ddd">|</span><button class="bl d" onclick="Page.dl('+r.id+')">删除</button></td>';
+      h+='</tr>';
+    }
+    tb.innerHTML=h;
+  }
+  var t=this.data.length;var pg=Math.max(1,Math.ceil(t/this.ps));
+  document.getElementById('ti').innerHTML='总计 <b>'+t+'</b> 条  第 <b>'+this.p+'</b>/'+pg+' 页';
+},
+ed:function(id){alert('编辑 ID='+id)},
+dl:function(id){if(!confirm('确认删除?'))return;this.data=this.data.filter(function(r){return r.id!==id});localStorage.setItem(this.ck,JSON.stringify(this.data));this.rd();this.ts('已删除','ok')},
+act:function(n){this.ts(n+' - 需后端','info')},
+ts:function(msg,type){
+  var t=document.getElementById('toast');t.textContent=msg;t.className='t show '+(type||'');
+  clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},2000);
+}
+};
+document.addEventListener('DOMContentLoaded',function(){Page.load()});
+</script>
+</body>
+</html>
