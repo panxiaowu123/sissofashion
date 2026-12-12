@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>管理中心 - 订单列表</title>
+<style>
+/* ========== 全局 ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:12px "Microsoft Yahei","PingFang SC",Arial,sans-serif;color:#333;background:#f0f2f5}
+a{color:#3b99fc;text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ========== 页面头部 ========== */
+.page-hd{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.page-hd h1{font-size:15px;color:#333;font-weight:bold}
+.page-hd h1::before{content:"";display:inline-block;width:3px;height:14px;background:#3b99fc;margin-right:8px;vertical-align:middle;border-radius:1px}
+.btn-add{display:inline-block;padding:6px 16px;background:#e74c3c;color:#fff;border-radius:3px;font-size:12px;border:none;cursor:pointer}
+.btn-add:hover{background:#c0392b;color:#fff;text-decoration:none}
+
+/* ========== 主容器 ========== */
+.main{padding:15px;background:#f0f2f5}
+
+/* ========== 搜索区 ========== */
+.search-bar{background:#fff;border:1px solid #e5e5e5;border-bottom:none;padding:12px 18px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-radius:3px 3px 0 0}
+.search-bar label{color:#666;font-size:12px;white-space:nowrap}
+.search-bar input[type=text],.search-bar select{border:1px solid #d9d9d9;border-radius:3px;padding:4px 8px;font-size:12px;font-family:inherit;outline:none}
+.search-bar input[type=text]{width:160px}
+.search-bar input[type=text]:focus,.search-bar select:focus{border-color:#3b99fc}
+.btn{display:inline-block;padding:5px 14px;border:1px solid #d9d9d9;background:#fff;border-radius:3px;font-size:12px;cursor:pointer;color:#555;font-family:inherit}
+.btn:hover{border-color:#3b99fc;color:#3b99fc}
+.btn-primary{background:#3b99fc;border-color:#3b99fc;color:#fff}
+.btn-primary:hover{background:#2a88eb;border-color:#2a88eb;color:#fff}
+
+/* ========== 快捷筛选 ========== */
+.quick-tabs{display:flex;gap:0;margin-left:auto}
+.quick-tabs .tab-item{padding:5px 14px;border:1px solid #e5e5e5;border-right:none;background:#fff;color:#666;font-size:12px;cursor:pointer;user-select:none}
+.quick-tabs .tab-item:first-child{border-radius:3px 0 0 3px}
+.quick-tabs .tab-item:last-child{border-right:1px solid #e5e5e5;border-radius:0 3px 3px 0}
+.quick-tabs .tab-item:hover{color:#3b99fc}
+.quick-tabs .tab-item.active{background:#3b99fc;border-color:#3b99fc;color:#fff}
+
+/* ========== 表格 ========== */
+.table-wrap{background:#fff;border:1px solid #e5e5e5;border-radius:0 0 3px 3px;overflow-x:auto}
+table.list-table{width:100%;border-collapse:collapse;font-size:12px}
+table.list-table thead th{background:#f5f7fa;padding:10px 12px;text-align:left;font-weight:bold;color:#555;border-bottom:1px solid #e5e5e5;white-space:nowrap}
+table.list-table tbody td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:top;color:#333}
+table.list-table tbody tr:hover td{background:#fafbff}
+table.list-table tbody tr.selected td{background:#eef6ff}
+table.list-table .col-ck{width:30px;text-align:center}
+table.list-table .col-no{width:150px}
+table.list-table .col-time{width:100px}
+table.list-table .col-amount{width:90px;text-align:right}
+table.list-table .col-payable{width:90px;text-align:right}
+table.list-table .col-cur{width:70px;text-align:center}
+table.list-table .col-curtotal{width:90px;text-align:right}
+table.list-table .col-status{width:150px}
+table.list-table .col-op{width:60px;text-align:center}
+
+/* 收货人双行 */
+.receiver-cell{line-height:1.5}
+.receiver-cell .name-tel{color:#333}
+.receiver-cell .name-tel b{color:#222}
+.receiver-cell .name-tel i{color:#888;font-style:normal;margin-left:2px}
+.receiver-cell .addr{color:#888;font-size:11px;margin-top:2px}
+
+/* 金额 */
+.amount{font-family:"Consolas",monospace;color:#333;text-align:right}
+.amount b{color:#e74c3c;font-weight:normal}
+
+/* 订单状态（3段文字） */
+.order-status{font-size:11px;line-height:1.6}
+.order-status .st{margin-right:4px}
+.order-status .st.cf{color:#e67e22}
+.order-status .st.pd{color:#2980b9}
+.order-status .st.sp{color:#27ae60}
+.order-status .st.cancelled{color:#999;text-decoration:line-through}
+
+/* 空行 */
+.empty-row td{text-align:center;padding:60px 20px;color:#bbb}
+
+/* ========== 批量操作栏 ========== */
+.batch-bar{background:#fff;border:1px solid #e5e5e5;border-top:none;padding:10px 18px;display:flex;gap:8px;align-items:center;border-radius:0 0 3px 3px;margin-top:12px}
+.btn-batch{padding:5px 14px;background:#e74c3c;border:1px solid #e74c3c;color:#fff;border-radius:3px;font-size:12px;cursor:pointer;font-family:inherit}
+.btn-batch:hover{background:#c0392b;border-color:#c0392b;color:#fff}
+.btn-batch.blue{background:#3b99fc;border-color:#3b99fc}
+.btn-batch.blue:hover{background:#2a88eb;border-color:#2a88eb}
+
+/* ========== 分页 ========== */
+.pagination-bar{background:#fff;border:1px solid #e5e5e5;border-top:none;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666;margin-top:1px;border-radius:0 0 3px 3px}
+.pagination-bar .pg-info b{color:#3b99fc;font-weight:normal}
+.pagination-bar select{border:1px solid #d9d9d9;border-radius:3px;padding:2px 4px;font-size:12px;font-family:inherit;margin:0 4px}
+.pg-btns{display:flex;gap:2px}
+.pg-btns .pg-btn{padding:3px 8px;border:1px solid #e5e5e5;background:#fff;border-radius:2px;cursor:pointer;font-size:11px;color:#555;font-family:inherit}
+.pg-btns .pg-btn:hover{border-color:#3b99fc;color:#3b99fc}
+.pg-btns .pg-btn.active{background:#3b99fc;border-color:#3b99fc;color:#fff}
+.pg-btns .pg-btn:disabled{color:#ccc;cursor:not-allowed;border-color:#eee}
+.pg-btns .pg-btn:disabled:hover{border-color:#eee;color:#ccc}
+
+/* ========== 页脚 ========== */
+.footer{text-align:center;padding:15px;color:#999;font-size:11px;margin-top:20px}
+.footer .perf{margin-bottom:4px}
+
+/* ========== Toast ========== */
+.toast{position:fixed;top:50px;left:50%;transform:translateX(-50%) translateY(-20px);background:rgba(0,0,0,.85);color:#fff;padding:10px 24px;border-radius:4px;font-size:13px;z-index:9999;opacity:0;transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#e74c3c}
+.toast.ok{background:#27ae60}
+.toast.info{background:#3b99fc}
+
+/* ========== Hover 浮层（商品预览） ========== */
+.items-tip{position:fixed;z-index:2000;background:#fff;border:1px solid #ddd;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:0;min-width:780px;max-width:860px;max-height:480px;overflow:auto;font-size:12px;display:none}
+.items-tip.show{display:block}
+.items-tip .tip-hd{padding:10px 14px;border-bottom:1px solid #eee;background:#fafafa;font-size:12px;color:#666;font-weight:bold}
+.items-tip .tip-hd span{color:#3b99fc;font-weight:normal}
+.items-tip table{width:100%;border-collapse:collapse;font-size:11px}
+.items-tip table th{background:#f5f7fa;padding:8px 10px;text-align:left;font-weight:bold;color:#555;border-bottom:1px solid #e5e5e5;white-space:nowrap;font-size:11px}
+.items-tip table td{padding:10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;color:#333;font-size:11px}
+.items-tip table tr:last-child td{border-bottom:none}
+.items-tip .col-img{width:140px}
+.items-tip .col-name{min-width:180px}
+.items-tip .col-sn{width:85px}
+.items-tip .col-price{width:75px;text-align:right}
+.items-tip .col-qty{width:45px;text-align:center}
+.items-tip .col-attr{min-width:140px}
+.items-tip .col-stock{width:55px;text-align:center}
+.items-tip .col-sub{width:80px;text-align:right;color:#e74c3c;font-weight:bold}
+.items-tip .goods-thumb{width:120px;height:120px;object-fit:cover;border:1px solid #eee;border-radius:4px;background:#f5f5f5}
+.items-tip .goods-no-img{width:120px;height:120px;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:11px;border:1px dashed #ddd;border-radius:4px;background:#fafafa}
+.items-tip .goods-name{color:#333;line-height:1.5;min-width:160px}
+.items-tip .goods-label{display:inline-block;padding:1px 6px;font-size:10px;border-radius:2px;margin-right:5px;font-weight:normal;vertical-align:middle}
+.items-tip .goods-label.hot{background:#ffebee;color:#e74c3c}
+.items-tip .goods-label.new{background:#e3f2fd;color:#2980b9}
+.items-tip .goods-label.rec{background:#e8f5e9;color:#27ae60}
+.items-tip .price-cell{font-family:"Consolas",monospace}
+.items-tip .tip-empty{padding:30px;text-align:center;color:#bbb;font-size:12px}
+.items-tip .tip-foot{padding:6px 14px;border-top:1px solid #eee;background:#fafafa;text-align:right;color:#666;font-size:11px}
+.items-tip .tip-foot b{color:#e74c3c;font-weight:bold}
+
+/* ========== 详情弹窗 ========== */
+.modal-mask{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-mask.show{display:flex}
+.modal{background:#fff;border-radius:4px;width:680px;max-height:80vh;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.modal-hd{padding:12px 18px;border-bottom:1px solid #eee;font-size:14px;font-weight:bold;color:#333;display:flex;justify-content:space-between;align-items:center}
+.modal-hd .close{cursor:pointer;color:#999;font-size:18px;line-height:1}
+.modal-hd .close:hover{color:#e74c3c}
+.modal-bd{padding:18px;overflow-y:auto;max-height:calc(80vh - 100px);font-size:12px;line-height:1.8}
+.modal-bd iframe{width:100%;height:100%;border:none;background:#fff}
+.modal-print{width:900px;max-width:96vw;height:88vh}
+.modal-print .modal-bd{padding:0;overflow:hidden}
+.modal-print .modal-bd iframe{height:calc(88vh - 52px)}
+.modal-bd .info-row{display:flex;border-bottom:1px dashed #f0f0f0;padding:6px 0}
+.modal-bd .info-row:last-child{border-bottom:none}
+.modal-bd .info-row .label{width:100px;color:#999;flex-shrink:0}
+.modal-bd .info-row .value{color:#333;flex:1}
+.modal-ft{padding:10px 18px;border-top:1px solid #eee;text-align:right}
+</style>
+</head>
+<body>
+
+<!-- 页面头部 -->
+<div class="page-hd">
+  <h1>管理中心 - 订单列表</h1>
+  <button class="btn-add" onclick="alert('订单查询高级功能待实现')">+ 订单查询</button>
+</div>
+
+<!-- ★ 会员筛选提示条（从会员管理跳转时自动显示）-->
+<div id="memberFilterBar" style="display:none;background:#e8f5e9;border-left:4px solid #27ae60;padding:10px 18px;margin-bottom:12px;border-radius:3px;font-size:12px;color:#2c3e50;align-items:center;gap:12px">
+  <span style="font-size:16px">📋</span>
+  <span>正在查看会员 <b id="mfUsername" style="color:#27ae60"></b> <span id="mfEmail" style="color:#888"></span> 的订单，共 <b id="mfCount" style="color:#27ae60"></b> 条</span>
+  <span style="flex:1"></span>
+  <button onclick="Page.clearMemberFilter()" style="background:none;border:1px solid #27ae60;color:#27ae60;padding:4px 12px;border-radius:3px;cursor:pointer;font-size:12px">查看全部订单</button>
+  <a href="members.html" style="background:none;border:1px solid #aaa;color:#555;padding:4px 12px;border-radius:3px;text-decoration:none;font-size:12px">← 返回会员列表</a>
+</div>
+
+<!-- 主容器 -->
+<div class="main">
+
+  <!-- 搜索区 -->
+  <div class="search-bar">
+    <label>🔍 订单号</label>
+    <input type="text" id="kw_order" placeholder="输入订单号">
+    <label>收货人</label>
+    <input type="text" id="kw_receiver" placeholder="输入收货人">
+    <label>订单状态</label>
+    <select id="kw_status">
+      <option value="">全部状态</option>
+      <option value="unconfirmed">未确认</option>
+      <option value="confirmed_unpaid">已确认待付款</option>
+      <option value="paid_unship">已付款待发货</option>
+      <option value="shipped">已发货</option>
+      <option value="completed">已完成</option>
+      <option value="refunded">已退款</option>
+      <option value="cancelled">已取消</option>
+    </select>
+    <button class="btn btn-primary" onclick="Page.search()">搜索</button>
+
+    <!-- 快捷筛选 -->
+    <div class="quick-tabs">
+      <div class="tab-item" data-quick="unconfirmed" onclick="Page.quickFilter('unconfirmed',this)">待确认</div>
+      <div class="tab-item" data-quick="unpaid" onclick="Page.quickFilter('unpaid',this)">待付款</div>
+      <div class="tab-item" data-quick="unship" onclick="Page.quickFilter('unship',this)">待发货</div>
+    </div>
+  </div>
+
+  <!-- 表格区 -->
+  <div class="table-wrap">
+    <table class="list-table">
+      <thead>
+        <tr>
+          <th class="col-ck"><input type="checkbox" id="ckall"></th>
+          <th class="col-no">订单号</th>
+          <th class="col-time" onclick="Page.sortBy('order_time')" style="cursor:pointer">下单时间 <span id="sort_arrow">~</span></th>
+          <th>收货人</th>
+          <th class="col-amount">总金额</th>
+          <th class="col-payable">应付金额</th>
+          <th class="col-cur">货币类型</th>
+          <th class="col-curtotal">选择货币后总额</th>
+          <th class="col-status">订单状态</th>
+          <th class="col-op">操作</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr class="empty-row"><td colspan="10">加载中...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 批量操作 -->
+  <div class="batch-bar">
+    <button class="btn-batch" onclick="Page.batchAction('confirm')">确认</button>
+    <button class="btn-batch" onclick="Page.batchAction('invalid')">无效</button>
+    <button class="btn-batch" onclick="Page.batchAction('cancel')">取消</button>
+    <button class="btn-batch" onclick="Page.batchAction('remove')">移除</button>
+    <button class="btn-batch blue" onclick="Page.batchAction('print')">打印订单</button>
+    <button class="btn-batch blue" onclick="Page.batchAction('export')">导出订单</button>
+  </div>
+
+  <!-- 分页 -->
+  <div class="pagination-bar">
+    <div class="pg-info">
+      总计 <b id="total_count">0</b> 个记录分为 <b id="total_pages">1</b> 页当前第 <b id="cur_page">1</b> 页，
+      每页
+      <select id="page_size" onchange="Page.changePageSize()">
+        <option value="10">10</option>
+        <option value="15" selected>15</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+      </select>
+    </div>
+    <div class="pg-btns" id="pg_btns"></div>
+  </div>
+
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal-mask" id="modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span id="modal_title">订单详情</span>
+      <span class="close" onclick="Page.closeModal()">×</span>
+    </div>
+    <div class="modal-bd" id="modal_body"></div>
+    <div class="modal-ft">
+      <button class="btn" onclick="Page.closeModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 打印预览弹窗 -->
+<div class="modal-mask" id="printModal">
+  <div class="modal modal-print">
+    <div class="modal-hd">
+      <span>🖨️ 订单打印预览</span>
+      <span class="close" onclick="Page.closePrintModal()">×</span>
+    </div>
+    <div class="modal-bd">
+      <iframe id="printFrame" src="about:blank"></iframe>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="Page.closePrintModal()">关闭</button>
+      <button class="btn btn-primary" onclick="Page.printFromIframe()">🖨️ 立即打印</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 页脚 -->
+<div class="footer">
+  <div class="perf">共执行 5 个查询，用时 0.014071 秒，Gzip 已用，内存占用 0.541 MB</div>
+  <div>版权所有 © 2005-2026</div>
+</div>
+
+<script>
+// ==================== 金额格式化 ====================
+function Famt(v){
+  var n = parseFloat(v||0);
+  return n.toFixed(2);
+}
+
+// ==================== 状态文字 ====================
+function ForderStatus(r){
+  // 三段：确认 / 付款 / 发货
+  var cf = r.confirm_status || '';
+  var pd = r.pay_status || '';
+  var sp = r.ship_status || '';
+  var cancelled = cf === '已取消';
+  var cls = cancelled ? 'cancelled' : '';
+  var cls_cf = cf === '未确认' ? 'cf' : '';
+  var cls_pd = pd === '未付款' ? 'pd' : '';
+  var cls_sp = sp === '未发货' ? 'sp' : '';
+  if (cancelled) {
+    return '<div class="order-status"><span class="st cancelled">已取消</span></div>';
+  }
+  return '<div class="order-status">'
+    + '<span class="st ' + cls_cf + '">' + cf + '</span>'
+    + '<span class="st ' + cls_pd + '">' + pd + '</span>'
+    + '<span class="st ' + cls_sp + '">' + sp + '</span>'
+    + '</div>';
+}
+
+// ==================== 收货人单元格 ====================
+function Freceiver(r){
+  var name = r.receiver || '';
+  var tel = r.tel ? 'TEL:' + r.tel : '';
+  var addr = r.address || '';
+  return '<div class="receiver-cell">'
+    + '<div class="name-tel"><b>' + name + '</b><i>' + (tel || '') + '</i></div>'
+    + (addr ? '<div class="addr">' + addr + '</div>' : '')
+    + '</div>';
+}
+
+// ==================== 主对象 ====================
+var Page = {
+  api: '/api/orders',
+  data: [],
+  filtered: [],
+  p: 1,
+  ps: 15,
+  sortKey: '',
+  sortDir: 'asc',
+  loading: false,
+
+  load: function(){
+    var self = this;
+    // 检测 URL 搜索参数
+    var qs = new URLSearchParams(location.search);
+    var hasQuery = false;
+    qs.forEach(function(v,k){ if(v) hasQuery = true; });
+
+    // ★ 会员管理跳转带的 email 参数（严格按订单的 email 字段匹配）
+    var filterEmail = qs.get('email');
+    var filterUsername = qs.get('username');
+    if(filterEmail){
+      fetch(this.api).then(function(r){return r.json()}).then(function(d){
+        self.data = d.data || [];
+        // 严格按 email 匹配（订单的 email 字段 === 会员的 email）
+        self.filtered = self.data.filter(function(o){
+          return o.email && o.email === filterEmail;
+        });
+        if(filterUsername) document.getElementById('kw_receiver').value = filterUsername;
+        if(filterEmail) document.getElementById('kw_order').value = filterEmail;
+        self.showMemberFilterBar(filterUsername, filterEmail, self.filtered.length);
+        self.render();
+      }).catch(function(){self.ts('加载失败','err')});
+      return;
+    }
+
+    if(hasQuery){
+      // 有搜索参数 → 调后端搜索 API
+      var searchUrl = '/api/orders/search?' + qs.toString();
+      fetch(searchUrl).then(function(r){return r.json()}).then(function(d){
+        self.data = d.data || [];
+        // 回填搜索框
+        var kw = qs.get('q');        // 全字段模糊关键词 → 填到订单号框
+        var order_no = qs.get('order_no');
+        var receiver = qs.get('receiver');
+        var order_status = qs.get('order_status');
+        var receiver_kw = kw || receiver || '';  // q 也当作收货人搜索词
+        if(kw) document.getElementById('kw_order').value = kw;
+        if(receiver_kw) document.getElementById('kw_receiver').value = receiver_kw;
+        if(order_status) document.getElementById('kw_status').value = order_status;
+        // 快捷 tab 取消激活
+        document.querySelectorAll('.quick-tabs .tab-item').forEach(function(el){ el.classList.remove('active'); });
+        // 后端已过滤好 → 直接赋值 filtered
+        self.filtered = self.data.slice();
+        self.render();
+      }).catch(function(){
+        self.data = []; self.filtered = []; self.render();
+        self.ts('加载失败','err');
+      });
+    } else {
+      // 无参数 → 正常加载全部
+      fetch(this.api).then(function(r){return r.json()}).then(function(d){
+        self.data = d.data || [];
+        self.applyFilters();
+        self.render();
+      }).catch(function(){
+        self.data = []; self.applyFilters(); self.render();
+        self.ts('加载失败','err');
+      });
+    }
+  },
+
+  // ========== 搜索 ==========
+  search: function(){
+    this.p = 1;
+    // 清除快捷筛选激活态
+    document.querySelectorAll('.quick-tabs .tab-item').forEach(function(el){ el.classList.remove('active'); });
+    this.applyFilters();
+    this.render();
+  },
+
+  // ========== 快捷筛选 ==========
+  quickFilter: function(type, el){
+    // 切换激活态
+    document.querySelectorAll('.quick-tabs .tab-item').forEach(function(e){ e.classList.remove('active'); });
+    if(el) el.classList.add('active');
+
+    // 设置下拉框
+    document.getElementById('kw_order').value = '';
+    document.getElementById('kw_receiver').value = '';
+    var sel = document.getElementById('kw_status');
+
+    this.p = 1;
+    var self = this;
+    this.filtered = this.data.filter(function(r){
+      if(type === 'unconfirmed') return r.confirm_status === '未确认';
+      if(type === 'unpaid') return r.pay_status === '未付款';
+      if(type === 'unship') return r.ship_status === '未发货';
+      return true;
+    });
+    this.render();
+  },
+
+  // ========== 应用全部筛选 ==========
+  applyFilters: function(){
+    var self = this;
+    var kw_order = (document.getElementById('kw_order').value || '').trim().toLowerCase();
+    var kw_receiver = (document.getElementById('kw_receiver').value || '').trim().toLowerCase();
+    var kw_status = document.getElementById('kw_status').value;
+
+    this.filtered = this.data.filter(function(r){
+      if(kw_order && (r.order_no || '').toLowerCase().indexOf(kw_order) < 0) return false;
+      if(kw_receiver && (r.receiver || '').toLowerCase().indexOf(kw_receiver) < 0) return false;
+      if(kw_status && r.status !== kw_status) return false;
+      return true;
+    });
+
+    // 排序
+    if(this.sortKey){
+      this.filtered.sort(function(a,b){
+        var va = a[self.sortKey] || '';
+        var vb = b[self.sortKey] || '';
+        if(va < vb) return self.sortDir === 'asc' ? -1 : 1;
+        if(va > vb) return self.sortDir === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
+  },
+
+  // ========== 排序 ==========
+  sortBy: function(key){
+    if(this.sortKey === key){
+      this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortKey = key;
+      this.sortDir = 'asc';
+    }
+    var arrow = this.sortDir === 'asc' ? '↑' : '↓';
+    document.getElementById('sort_arrow').textContent = arrow;
+    this.applyFilters();
+    this.render();
+  },
+
+  // ========== 渲染表格 ==========
+  render: function(){
+    var list = this.filtered;
+    var st = (this.p - 1) * this.ps;
+    var rs = list.slice(st, st + this.ps);
+    var tb = document.getElementById('tbody');
+    var self = this;
+
+    if(rs.length === 0){
+      tb.innerHTML = '<tr class="empty-row"><td colspan="10">暂无订单数据</td></tr>';
+    } else {
+      var h = '';
+      for(var i = 0; i < rs.length; i++){
+        var r = rs[i];
+        h += '<tr>';
+        h += '<td class="col-ck"><input type="checkbox" class="rc" value="' + (r.id || '') + '"></td>';
+        h += '<td class="col-no"><a href="javascript:Page.view(' + (r.id || '') + ')" '
+          + 'data-id="' + (r.id || '') + '" '
+          + 'onmouseenter="Page.showTip(this,' + (r.id || 0) + ')" '
+          + 'onmousemove="Page.moveTip(event)" '
+          + 'onmouseleave="Page.hideTip()" '
+          + 'style="cursor:pointer">' + (r.order_no || '-') + '</a></td>';
+        h += '<td class="col-time">' + (r.order_date || '') + ' ' + (r.order_clock || '') + '</td>';
+        h += '<td>' + Freceiver(r) + '</td>';
+        h += '<td class="col-amount amount"><b>' + Famt(r.total_amount) + '</b> ' + (r.currency || 'CNY') + '</td>';
+        h += '<td class="col-payable amount"><b>' + Famt(r.payable_amount) + '</b> ' + (r.currency || 'CNY') + '</td>';
+        h += '<td class="col-cur">' + (r.currency || 'CNY') + '</td>';
+        h += '<td class="col-curtotal amount"><b>' + Famt(r.currency_total) + '</b></td>';
+        h += '<td>' + ForderStatus(r) + '</td>';
+        h += '<td class="col-op"><a href="javascript:Page.view(' + (r.id || '') + ')">查看</a></td>';
+        h += '</tr>';
+      }
+      tb.innerHTML = h;
+    }
+
+    // 更新总数
+    var t = list.length;
+    var totalPages = Math.max(1, Math.ceil(t / this.ps));
+    document.getElementById('total_count').textContent = t;
+    document.getElementById('total_pages').textContent = totalPages;
+    document.getElementById('cur_page').textContent = this.p;
+    this.renderPgBtns(totalPages);
+  },
+
+  // ========== 渲染分页按钮 ==========
+  renderPgBtns: function(totalPages){
+    var h = '';
+    var cur = this.p;
+    h += '<button class="pg-btn" onclick="Page.go(1)"' + (cur === 1 ? ' disabled' : '') + '>第一页</button>';
+    h += '<button class="pg-btn" onclick="Page.go(' + (cur - 1) + ')"' + (cur === 1 ? ' disabled' : '') + '>上一页</button>';
+    // 省略号逻辑
+    var start = Math.max(1, cur - 2);
+    var end = Math.min(totalPages, cur + 2);
+    if(start > 1){ h += '<button class="pg-btn" onclick="Page.go(1)">1</button>'; if(start > 2) h += '<button class="pg-btn" disabled>...</button>'; }
+    for(var i = start; i <= end; i++){
+      h += '<button class="pg-btn ' + (i === cur ? 'active' : '') + '" onclick="Page.go(' + i + ')">' + i + '</button>';
+    }
+    if(end < totalPages){ if(end < totalPages - 1) h += '<button class="pg-btn" disabled>...</button>'; h += '<button class="pg-btn" onclick="Page.go(' + totalPages + ')">' + totalPages + '</button>'; }
+    h += '<button class="pg-btn" onclick="Page.go(' + (cur + 1) + ')"' + (cur === totalPages ? ' disabled' : '') + '>下一页</button>';
+    h += '<button class="pg-btn" onclick="Page.go(' + totalPages + ')"' + (cur === totalPages ? ' disabled' : '') + '>最末页</button>';
+    document.getElementById('pg_btns').innerHTML = h;
+  },
+
+  go: function(n){
+    var totalPages = Math.max(1, Math.ceil(this.filtered.length / this.ps));
+    if(n < 1 || n > totalPages) return;
+    this.p = n;
+    this.render();
+  },
+
+  changePageSize: function(){
+    this.ps = parseInt(document.getElementById('page_size').value, 10) || 15;
+    this.p = 1;
+    this.render();
+  },
+
+  // ========== 查看详情 ==========
+  view: function(id){
+    var r = null;
+    for(var i = 0; i < this.data.length; i++){
+      if(String(this.data[i].id) === String(id)){ r = this.data[i]; break; }
+    }
+    if(!r){ this.ts('订单不存在','err'); return; }
+    document.getElementById('modal_title').textContent = '订单详情 - ' + (r.order_no || id);
+    var body = '';
+    var rows = [
+      ['订单号', r.order_no],
+      ['下单时间', r.order_time],
+      ['收货人', r.receiver],
+      ['联系电话', r.tel],
+      ['收货地址', r.address],
+      ['订单总金额', Famt(r.total_amount) + ' ' + (r.currency || 'CNY')],
+      ['应付金额', Famt(r.payable_amount) + ' ' + (r.currency || 'CNY')],
+      ['货币类型', r.currency],
+      ['支付方式', r.pay_method],
+      ['确认状态', r.confirm_status],
+      ['付款状态', r.pay_status],
+      ['发货状态', r.ship_status],
+      ['商品数量', r.items_count + ' 件']
+    ];
+    for(var j = 0; j < rows.length; j++){
+      body += '<div class="info-row"><div class="label">' + rows[j][0] + '</div><div class="value">' + (rows[j][1] || '-') + '</div></div>';
+    }
+    document.getElementById('modal_body').innerHTML = body;
+    document.getElementById('modal').classList.add('show');
+  },
+
+  closeModal: function(){
+    document.getElementById('modal').classList.remove('show');
+  },
+
+  // ========== 打印弹窗 ==========
+  _openPrintModal: function(ids){
+    var url = '../../order-print.html?ids=' + ids.join(',');
+    var frame = document.getElementById('printFrame');
+    frame.src = url;
+    document.getElementById('printModal').classList.add('show');
+  },
+  closePrintModal: function(){
+    document.getElementById('printModal').classList.remove('show');
+    document.getElementById('printFrame').src = 'about:blank';
+  },
+  printFromIframe: function(){
+    var frame = document.getElementById('printFrame');
+    try { frame.contentWindow.print(); }
+    catch(e){ this.ts('打印框加载中，请稍后再点','info'); }
+  },
+
+  // ========== 批量操作 ==========
+  getSelectedIds: function(){
+    var ids = [];
+    document.querySelectorAll('.rc:checked').forEach(function(cb){ ids.push(cb.value); });
+    return ids;
+  },
+
+  batchAction: function(type){
+    var ids = this.getSelectedIds();
+    if(ids.length === 0){
+      this.ts('请先选择订单','info');
+      return;
+    }
+    // 打印 → iframe modal 预览
+    if(type === 'print'){
+      this._openPrintModal(ids);
+      return;
+    }
+    if(type === 'export'){
+      this.ts('导出功能稍后开放','info');
+      return;
+    }
+
+    var msg = '';
+    switch(type){
+      case 'confirm': msg = '确认选中的 ' + ids.length + ' 个订单？'; break;
+      case 'invalid': msg = '将选中的 ' + ids.length + ' 个订单标记为无效？'; break;
+      case 'cancel':  msg = '取消选中的 ' + ids.length + ' 个订单？'; break;
+      case 'remove':  msg = '⚠️ 彻底删除选中的 ' + ids.length + ' 个订单？此操作不可恢复！'; break;
+    }
+    if(!confirm(msg)) return;
+
+    var self = this;
+    var url = this.api.replace(/\/$/, '') + '/batch';
+    fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ids: ids, action: type})
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if(d.code === 0){
+        self.ts(d.msg || '操作成功','ok');
+        self.load();
+      } else {
+        self.ts(d.msg || '操作失败','err');
+      }
+    }).catch(function(){
+      // 前端模拟兜底
+      var keep = [];
+      for(var i = 0; i < self.data.length; i++){
+        if(ids.indexOf(String(self.data[i].id)) >= 0){
+          if(type === 'confirm') self.data[i].confirm_status = '已确认';
+          else if(type === 'invalid'){ self.data[i].confirm_status = '无效'; self.data[i].status = 'invalid'; }
+          else if(type === 'cancel'){ self.data[i].confirm_status = '已取消'; self.data[i].status = 'cancelled'; }
+          else if(type === 'remove'){ continue; }
+        }
+        keep.push(self.data[i]);
+      }
+      if(type === 'remove') self.data = keep;
+      self.ts('已处理 ' + ids.length + ' 个订单（本地演示）','ok');
+      self.applyFilters();
+      self.render();
+    });
+  },
+
+  // ========== Hover 商品浮层 ==========
+  _tipEl: null,
+  _tipTimer: null,
+  _tipTarget: null,
+
+  _ensureTip: function(){
+    if(this._tipEl) return this._tipEl;
+    this._tipEl = document.createElement('div');
+    this._tipEl.className = 'items-tip';
+    this._tipEl.id = 'itemsTip';
+    this._tipEl.innerHTML = '<div class="tip-hd">订单商品预览</div><div class="tip-body"></div>';
+    document.body.appendChild(this._tipEl);
+    var self = this;
+    // 鼠标移到浮层上不关闭
+    this._tipEl.addEventListener('mouseenter', function(){ self._tipEntered = true; });
+    this._tipEl.addEventListener('mouseleave', function(){ self._tipEntered = false; self.hideTip(); });
+    return this._tipEl;
+  },
+
+  showTip: function(anchorEl, id){
+    clearTimeout(this._tipTimer);
+    var order = null;
+    for(var i = 0; i < this.data.length; i++){
+      if(String(this.data[i].id) === String(id)){ order = this.data[i]; break; }
+    }
+    var tip = this._ensureTip();
+    var body = tip.querySelector('.tip-body');
+
+    if(!order || !order.items || order.items.length === 0){
+      body.innerHTML = '<div class="tip-empty">暂无商品明细</div>';
+    } else {
+      body.innerHTML = this._buildTipHtml(order);
+    }
+    tip.classList.add('show');
+
+    // 定位：在 anchorEl 下方显示，尽量不超出视口
+    var rect = anchorEl.getBoundingClientRect();
+    var tipW = tip.offsetWidth;
+    var tipH = tip.offsetHeight;
+    var left = rect.left;
+    var top = rect.bottom + 4;
+    // 右边界修正
+    if(left + tipW > window.innerWidth - 10){ left = window.innerWidth - tipW - 10; }
+    if(left < 10){ left = 10; }
+    // 下边界修正：下方不够空间则显示在上方
+    if(top + tipH > window.innerHeight - 10){
+      top = rect.top - tipH - 4;
+      if(top < 10){ top = 10; }
+    }
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  },
+
+  _buildTipHtml: function(order){
+    var items = order.items;
+    // 图片路径修正：orders.html 在 admin/pages/，需上两级到网站根目录
+    var self = this;
+    function fixImg(p){
+      if(!p) return '';
+      if(p.indexOf('http://') === 0 || p.indexOf('https://') === 0) return p;
+      return '../../' + p.replace(/^(\.\.\/)+/, '');
+    }
+
+    var h = '<div class="tip-hd">订单 <span>' + (order.order_no || '') + '</span> 商品明细（共 ' + items.length + ' 件）</div>';
+    h += '<table>';
+    h += '<thead><tr>';
+    h += '<th class="col-img">图片</th>';
+    h += '<th class="col-name">商品名称</th>';
+    h += '<th class="col-sn">货号</th>';
+    h += '<th class="col-price">价格</th>';
+    h += '<th class="col-qty">数量</th>';
+    h += '<th class="col-attr">属性</th>';
+    h += '<th class="col-stock">库存</th>';
+    h += '<th class="col-sub">小计</th>';
+    h += '</tr></thead><tbody>';
+
+    for(var i = 0; i < items.length; i++){
+      var it = items[i];
+      var labelHtml = '';
+      if(it.goods_label === '热销') labelHtml = '<span class="goods-label hot">热销</span>';
+      else if(it.goods_label === '新品') labelHtml = '<span class="goods-label new">新品</span>';
+      else if(it.goods_label === '推荐') labelHtml = '<span class="goods-label rec">推荐</span>';
+
+      h += '<tr>';
+      // 图片（路径修正）
+      var fixedSrc = fixImg(it.thumb);
+      if(it.thumb){
+        h += '<td class="col-img"><img class="goods-thumb" src="' + fixedSrc + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><span class="goods-no-img" style="display:none">无图</span></td>';
+      } else {
+        h += '<td class="col-img"><span class="goods-no-img">无图</span></td>';
+      }
+      // 名称+标签
+      h += '<td class="col-name"><div class="goods-name">' + labelHtml + (it.goods_name || '-') + '</div></td>';
+      h += '<td class="col-sn">' + (it.sn || '-') + '</td>';
+      h += '<td class="col-price price-cell">' + Famt(it.price) + ' ' + (order.currency || 'CNY') + '</td>';
+      h += '<td class="col-qty">×' + (it.qty || 1) + '</td>';
+      h += '<td class="col-attr">' + (it.attr || '-') + '</td>';
+      h += '<td class="col-stock">' + (it.stock != null ? it.stock : '-') + '</td>';
+      h += '<td class="col-sub price-cell">' + Famt(it.subtotal || (it.price * it.qty)) + '</td>';
+      h += '</tr>';
+    }
+    h += '</tbody></table>';
+    return h;
+  },
+
+  hideTip: function(){
+    var self = this;
+    clearTimeout(this._tipTimer);
+    this._tipTimer = setTimeout(function(){
+      if(self._tipEntered) return;
+      if(self._tipEl) self._tipEl.classList.remove('show');
+    }, 120);
+  },
+
+  moveTip: function(evt){ /* 预留：可跟鼠标走 */ },
+
+  // ========== Toast ==========
+  ts: function(msg, type){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  },
+
+  // ========== 会员筛选提示条 ==========
+  showMemberFilterBar: function(username, email, count){
+    document.getElementById('mfUsername').textContent = username || '(无)';
+    document.getElementById('mfEmail').textContent = email ? '<' + email + '>' : '';
+    document.getElementById('mfCount').textContent = count;
+    document.getElementById('memberFilterBar').style.display = 'flex';
+  },
+  clearMemberFilter: function(){
+    // 清除 URL 参数 + 重新加载
+    history.replaceState(null, '', location.pathname);
+    document.getElementById('memberFilterBar').style.display = 'none';
+    document.getElementById('kw_order').value = '';
+    document.getElementById('kw_receiver').value = '';
+    this.load();
+  }
+};
+
+// ========== 全选 ==========
+document.getElementById('ckall').addEventListener('change', function(){
+  document.querySelectorAll('.rc').forEach(function(c){ c.checked = this.checked; }.bind(this));
+});
+
+// ========== Enter 搜索 ==========
+['kw_order','kw_receiver'].forEach(function(id){
+  document.getElementById(id).addEventListener('keydown', function(e){
+    if(e.key === 'Enter') Page.search();
+  });
+});
+
+// ========== 关闭弹窗点击遮罩 ==========
+document.getElementById('modal').addEventListener('click', function(e){
+  if(e.target === this) Page.closeModal();
+});
+document.getElementById('printModal').addEventListener('click', function(e){
+  if(e.target === this) Page.closePrintModal();
+});
+
+// ========== 启动 ==========
+document.addEventListener('DOMContentLoaded', function(){ Page.load(); });
+</script>
+</body>
+</html>
