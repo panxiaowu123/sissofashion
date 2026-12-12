@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "双十一全场满减",
+    "type": "full_reduction",
+    "rules": "满200减30，满500减80，满1000减200",
+    "start_time": "2025-11-01",
+    "end_time": "2025-11-11",
+    "enabled": true
+  },
+  {
+    "id": 2,
+    "name": "买二送一活动",
+    "type": "buy_n_get_one",
+    "rules": "购买指定商品满2件送1件",
+    "start_time": "2025-10-15",
+    "end_time": "2025-10-31",
+    "enabled": true
+  },
+  {
+    "id": 3,
+    "name": "限时秒杀 每日10点",
+    "type": "flash_sale",
+    "rules": "每日上午10点3款商品限时特价",
+    "start_time": "2025-10-01",
+    "end_time": "2025-12-31",
+    "enabled": true
+  },
+  {
+    "id": 4,
+    "name": "会员日专属折扣",
+    "type": "member_discount",
+    "rules": "每月18日会员专享85折",
+    "start_time": "2025-01-01",
+    "end_time": "2025-12-31",
+    "enabled": false
+  }
+]
