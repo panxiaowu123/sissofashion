@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>管理中心 - SISSOFASHION</title>
+<link href="admin/styles/general.css" rel="stylesheet" type="text/css">
+<link href="admin/styles/main.css" rel="stylesheet" type="text/css">
+<style>
+/* ========== ECSHOP 原版风格 ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; font-family: "微软雅黑", "Microsoft YaHei", Arial, sans-serif; font-size: 13px; background: #212121; overflow: hidden; }
+
+/* ===== 主容器（模拟 frameset rows="118,*"） ===== */
+.admin-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== 顶栏（118px 总高，两行布局） ===== */
+.admin-topbar {
+  height: 118px;
+  background: #000000;
+  color: #fff;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 顶栏第一行：Logo + License + 工具按钮 */
+.topbar-row1 {
+  height: 70px;
+  display: flex;
+  align-items: stretch;
+  background: #000000;
+}
+#logo-div {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  background: #000000;
+}
+#logo-div img { height: 40px; width: auto; }
+#license-div {
+  flex: 1;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  color: #888;
+  font-size: 11px;
+}
+#submenu-div {
+  display: flex;
+  align-items: center;
+  padding-right: 15px;
+  gap: 0;
+}
+#submenu-div a {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  color: #ccc;
+  text-decoration: none;
+  font-size: 11px;
+  height: 70px;
+  border-left: 1px solid #333;
+  transition: background .15s;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#submenu-div a:hover { background: #1a1a1a; color: #fff; }
+#submenu-div a img { width: 20px; height: 20px; margin-bottom: 2px; border: none; filter: brightness(0.8); }
+#submenu-div a:hover img { filter: brightness(1); }
+
+/* 顶栏第二行：主导航菜单 */
+.topbar-row2 {
+  height: 48px;
+  background: #212121;
+  border-top: 1px solid #333;
+}
+#menu-div {
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  padding-left: 10px;
+}
+#menu-div ul {
+  display: flex;
+  list-style: none;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+}
+#menu-div li {
+  display: flex;
+  align-items: center;
+}
+#menu-div li a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  color: #ccc;
+  text-decoration: none;
+  font-size: 13px;
+  height: 48px;
+  border-right: 1px solid #333;
+  transition: background .15s, color .15s;
+  cursor: pointer;
+}
+#menu-div li a:hover { background: #3a3a3a; color: #fff; }
+#menu-div li a.active { background: #2F9DB5; color: #fff; }
+#menu-div li a .num {
+  background: #c0392b;
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin-left: 4px;
+}
+#menu-div li.fix-spacer, #menu-div li.fix-spacel { flex: 1; border: none; }
+
+/* ===== 主体：侧栏 + 内容 ===== */
+.admin-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ===== 侧栏导航 ===== */
+.admin-sidebar {
+  width: 210px;
+  background: #212121;
+  color: #d7d7d7;
+  overflow-y: auto;
+  flex-shrink: 0;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.admin-sidebar::-webkit-scrollbar { width: 6px; }
+.admin-sidebar::-webkit-scrollbar-track { background: #212121; }
+.admin-sidebar::-webkit-scrollbar-thumb { background: #454545; border-radius: 3px; }
+
+/* tabbar（顶部"导航菜单"标签） */
+#tabbar-div {
+  padding-left: 10px;
+  height: 34px;
+  padding-top: 0;
+  background: #303030;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+#tabbar-div p { margin: 1px 0 0 0; }
+.tab-front {
+  line-height: 33px;
+  font-weight: bold;
+  padding: 4px 15px 4px 18px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: "微软雅黑";
+  color: #fff;
+}
+
+/* 菜单列表 */
+#menu-list { padding: 0; margin: 0; flex: 1; }
+#menu-list ul { padding: 0; margin: 0; list-style-type: none; color: #335B64; }
+#menu-list > ul > li { cursor: pointer; }
+#menu-list > ul > li:hover { background-color: #454545; }
+
+/* 分组头 */
+#menu-list .collapse,
+#menu-list .explode {
+  display: block;
+  border-top: #7f7f7f 1px solid;
+  width: 100%;
+  color: #FFF;
+  line-height: 42px;
+  text-align: left;
+  text-indent: 40px;
+  font-size: 14px;
+  cursor: pointer;
+  position: relative;
+  font-family: "微软雅黑";
+  background: #575757;
+}
+#menu-list .explode { background: #454545; }
+
+/* 分组头图标类（collapse 状态） */
+.ico_1 { background: #575757 url(admin/images/menu_1.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_2 { background: #575757 url(admin/images/menu_2.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_3 { background: #575757 url(admin/images/menu_3.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_4 { background: #575757 url(admin/images/menu_4.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_5 { background: #575757 url(admin/images/menu_5.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_6 { background: #575757 url(admin/images/menu_6.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_7 { background: #575757 url(admin/images/menu_7.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_8 { background: #575757 url(admin/images/menu_8.png) 9px 50% no-repeat; background-size: 20px 20px; }
+.ico_9 { background: #575757 url(admin/images/menu_9.png) 9px 50% no-repeat; background-size: 20px 20px; }
+/* 起始页特殊（无图标） */
+.ico_0 { background: #575757; }
+
+/* 展开时背景变深 */
+.explode.ico_1, .explode.ico_2, .explode.ico_3, .explode.ico_4,
+.explode.ico_5, .explode.ico_6, .explode.ico_7, .explode.ico_8, .explode.ico_9 {
+  background-color: #454545;
+}
+
+/* 子菜单默认隐藏，.explode 下显示 */
+#menu-list > ul > li.collapse > ul { display: none; }
+#menu-list > ul > li.explode > ul { display: block; }
+
+/* 子项 */
+.menu-item {
+  font-size: 12px;
+  height: 30px;
+  line-height: 30px;
+  display: block;
+  font-weight: normal;
+  background: #575757;
+  cursor: pointer;
+}
+.menu-item:hover { background: #797979; }
+.menu-item a {
+  font-size: 12px;
+  height: 30px;
+  line-height: 30px;
+  display: block;
+  color: #d7d7d7;
+  text-decoration: none;
+  padding-left: 40px;
+  cursor: pointer;
+}
+.menu-item:hover a,
+.menu-item a.on {
+  background-color: #797979;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* ===== 主内容区 ===== */
+.admin-content {
+  flex: 1;
+  background: #f0f0f0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.iframe-wrap {
+  flex: 1;
+  background: #f5f6f8;
+}
+.iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* ===== Admin 密码门 ===== */
+#admin-gate {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  z-index: 99999; display: flex; align-items: center; justify-content: center;
+  font-family: "微软雅黑", sans-serif;
+}
+#admin-gate .gate-box {
+  background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
+  padding: 48px 40px; width: 360px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+#admin-gate h1 { color: #fff; font-size: 20px; margin-bottom: 8px; }
+#admin-gate p { color: rgba(255,255,255,0.6); font-size: 13px; margin-bottom: 28px; }
+#admin-gate input {
+  width: 100%; padding: 14px 18px; font-size: 15px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.3);
+  color: #fff; outline: none; text-align: center; letter-spacing: 4px;
+}
+#admin-gate input:focus { border-color: #e74c3c; }
+#admin-gate button {
+  width: 100%; padding: 14px; margin-top: 16px; font-size: 15px;
+  background: linear-gradient(135deg, #e74c3c, #c0392b); color: #fff;
+  border: none; border-radius: 10px; cursor: pointer; font-weight: bold;
+  transition: transform 0.15s;
+}
+#admin-gate button:hover { transform: translateY(-2px); }
+#admin-gate .err { color: #ff6b6b; font-size: 12px; margin-top: 12px; height: 18px; }
+</style>
+<script>
+// Admin 鉴权 — 设置 cookie 后端自动识别
+window.ADMIN_KEY = 'sisso-2026-admin';
+(function() {
+  // 检查 cookie 里有没有 admin_key
+  function hasAuth() { return document.cookie.indexOf('admin_key=' + window.ADMIN_KEY) >= 0; }
+  function setAuth() { document.cookie = 'admin_key=' + window.ADMIN_KEY + '; path=/; max-age=7200'; }
+  function delAuth() { document.cookie = 'admin_key=; path=/; max-age=0'; }
+  window.hasAdminAuth = hasAuth;
+  window.setAdminAuth = setAuth;
+  window.clearAdminAuth = delAuth;
+  window.verifyAdminAuth = function(pwd) {
+    // 简易密码：和 ADMIN_KEY 一致就行（更安全可以存独立密码）
+    if (pwd === window.ADMIN_KEY) { setAuth(); return true; }
+    return false;
+  };
+})();
+</script>
+</head>
+<body>
+
+<!-- ===== Admin 密码门（未通过鉴权时显示） ===== -->
+<div id="admin-gate">
+  <div class="gate-box">
+    <h1>🔒 SISSOFASHION 管理后台</h1>
+    <p>请输入管理员密钥进入后台</p>
+    <input id="gate-input" type="password" placeholder="密钥" autofocus autocomplete="off">
+    <button onclick="submitGate()">进入后台</button>
+    <div class="err" id="gate-err"></div>
+  </div>
+</div>
+<script>
+function submitGate() {
+  const pwd = document.getElementById('gate-input').value;
+  if (window.verifyAdminAuth(pwd)) {
+    document.getElementById('admin-gate').style.display = 'none';
+  } else {
+    document.getElementById('gate-err').textContent = '密钥错误，请重试';
+    document.getElementById('gate-input').select();
+  }
+}
+// Enter 键提交
+document.addEventListener('DOMContentLoaded', function() {
+  // 如果已鉴权直接隐藏
+  if (window.hasAdminAuth && window.hasAdminAuth()) {
+    document.getElementById('admin-gate').style.display = 'none';
+  } else {
+    document.getElementById('gate-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submitGate();
+    });
+  }
+});
+</script>
+
+<div class="admin-wrapper">
+
+  <!-- ===== 顶栏（模拟 frameset header-frame, 118px） ===== -->
+  <div class="admin-topbar">
+
+    <!-- 第一行：Logo + 工具按钮 -->
+    <div class="topbar-row1">
+      <div id="logo-div">
+        <img src="admin/images/ecshop-logo.png" alt="ECSHOP">
+      </div>
+      <div id="license-div">
+        SISSOFASHION 独立后台管理系统
+      </div>
+      <div id="submenu-div">
+        <a onclick="AdminAuth.logout(); location.replace('admin/login.html');">
+          <img src="admin/images/topmune_08.png" onerror="this.style.display='none';">
+          <span>退出</span>
+        </a>
+        <a onclick="if(confirm('确定清除缓存？')){alert('缓存已清除');}">
+          <img src="admin/images/qingchu.png" onerror="this.style.display='none';">
+          <span>清除缓存</span>
+        </a>
+        <a href="../index.html" target="_blank">
+          <img src="admin/images/topmune_06.png" onerror="this.style.display='none';">
+          <span>查看网店</span>
+        </a>
+        <a onclick="alert('个人设置');">
+          <img src="admin/images/topmune_04.png" onerror="this.style.display='none';">
+          <span>个人设置</span>
+        </a>
+        <a onclick="document.getElementById('mainFrame').contentWindow.location.reload();window.top.frames['header-frame']&&window.top.frames['header-frame'].document.location.reload();">
+          <img src="admin/images/topmune_03.png" onerror="this.style.display='none';">
+          <span>刷新</span>
+        </a>
+        <a onclick="alert('记事本功能');">
+          <img src="admin/images/topmune_02.png" onerror="this.style.display='none';">
+          <span>记事本</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 第二行：主导航（精确对齐参考站） -->
+    <div class="topbar-row2">
+      <div id="menu-div">
+        <ul>
+          <li class="fix-spacer">&nbsp;</li>
+          <li><a class="active" data-top="dashboard" onclick="AdminNav.loadPage('admin/pages/dashboard.html', '起始页', this)">
+            <span>起始页</span>
+          </a></li>
+          <li><a data-top="settings" onclick="alert('设置导航栏');">
+            <span>设置导航栏</span>
+          </a></li>
+          <li><a data-top="products" onclick="AdminNav.loadPage('admin/pages/products.html', '商品管理', this)">
+            <span>商品管理</span><span class="num" id="topProductCount">0</span>
+          </a></li>
+          <li><a data-top="orders" onclick="AdminNav.loadPage('admin/pages/orders.html', '订单管理', this)">
+            <span>订单管理</span><span class="num">1</span>
+          </a></li>
+          <li><a data-top="members" onclick="AdminNav.loadPage('admin/pages/members.html', '会员列表', this)">
+            <span>会员列表</span>
+          </a></li>
+          <li><a data-top="articles" onclick="AdminNav.loadPage('admin/pages/articles.html', '文章列表', this)">
+            <span>文章列表</span>
+          </a></li>
+          <li><a data-top="traffic" onclick="AdminNav.loadPage('admin/pages/stats-traffic.html', '流量分析', this)">
+            <span>流量分析</span>
+          </a></li>
+          <li><a data-top="shop" onclick="AdminNav.loadPage('admin/pages/shop-settings.html', '商店设置', this)">
+            <span>商店设置</span>
+          </a></li>
+          <li class="fix-spacer">&nbsp;</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 主体：侧栏 + iframe ===== -->
+  <div class="admin-body">
+
+    <!-- 左侧菜单（模拟 menu-frame） -->
+    <div class="admin-sidebar">
+      <!-- tabbar -->
+      <div id="tabbar-div"><p><span class="tab-front" id="menu-tab">导航菜单</span></p></div>
+
+      <!-- 菜单列表（精确对齐参考站 menu.php） -->
+      <div id="menu-list">
+        <ul id="menu-ul">
+
+          <!-- 起始页 / 仪表盘（保留功能） -->
+          <li class="explode lis ico_0" data-group="dashboard">
+            <span style="position:relative;padding-left:30px;">起始页 / 仪表盘</span>
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/dashboard.html" data-breadcrumb="起始页" onclick="AdminSidebar.onItemClick(this, event);">仪表盘概览</a></li>
+            </ul>
+          </li>
+
+          <!-- 商品管理（ico_1）— 参考站 11 项 -->
+          <li class="collapse lis ico_1" data-group="products">
+            商品管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/products.html" data-breadcrumb="商品管理 / 商品列表" onclick="AdminSidebar.onItemClick(this, event);">商品列表</a></li>
+              <li class="menu-item"><a data-page="admin/pages/product-edit.html" data-breadcrumb="商品管理 / 添加新商品" onclick="AdminSidebar.onItemClick(this, event);">添加新商品</a></li>
+              <li class="menu-item"><a data-page="admin/pages/categories.html" data-breadcrumb="商品管理 / 商品分类" onclick="AdminSidebar.onItemClick(this, event);">商品分类</a></li>
+              <li class="menu-item"><a data-page="admin/pages/reviews.html" data-breadcrumb="商品管理 / 用户评论" onclick="AdminSidebar.onItemClick(this, event);">用户评论</a></li>
+              <li class="menu-item"><a data-page="admin/pages/brands.html" data-breadcrumb="商品管理 / 商品标签" onclick="AdminSidebar.onItemClick(this, event);">商品标签</a></li>
+              <li class="menu-item"><a data-page="admin/pages/goods-type.html" data-breadcrumb="商品管理 / 商品类型" onclick="AdminSidebar.onItemClick(this, event);">商品类型</a></li>
+              <li class="menu-item"><a data-page="admin/pages/goods-trash.html" data-breadcrumb="商品管理 / 商品回收站" onclick="AdminSidebar.onItemClick(this, event);">商品回收站</a></li>
+              <li class="menu-item"><a data-page="admin/pages/picture-batch.html" data-breadcrumb="商品管理 / 图片批量处理" onclick="AdminSidebar.onItemClick(this, event);">图片批量处理</a></li>
+              <li class="menu-item"><a data-page="admin/pages/goods-batch.html" data-breadcrumb="商品管理 / 商品批量上传" onclick="AdminSidebar.onItemClick(this, event);">商品批量上传</a></li>
+              <li class="menu-item"><a data-page="admin/pages/tag-manage.html" data-breadcrumb="商品管理 / 标签管理" onclick="AdminSidebar.onItemClick(this, event);">标签管理</a></li>
+              <li class="menu-item"><a data-page="admin/pages/goods-auto.html" data-breadcrumb="商品管理 / 商品自动上下架" onclick="AdminSidebar.onItemClick(this, event);">商品自动上下架</a></li>
+            </ul>
+          </li>
+
+          <!-- 促销管理（ico_2）— 参考站 2 项 -->
+          <li class="collapse lis ico_2" data-group="promotions">
+            促销管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/promotions.html" data-breadcrumb="促销管理 / 优惠活动" onclick="AdminSidebar.onItemClick(this, event);">优惠活动</a></li>
+              <li class="menu-item"><a data-page="admin/pages/exchange-goods.html" data-breadcrumb="促销管理 / 积分商城商品" onclick="AdminSidebar.onItemClick(this, event);">积分商城商品</a></li>
+            </ul>
+          </li>
+
+          <!-- 订单管理（ico_3）— 参考站 8 项 -->
+          <li class="collapse lis ico_3" data-group="orders">
+            订单管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/orders.html" data-breadcrumb="订单管理 / 订单列表" onclick="AdminSidebar.onItemClick(this, event);">订单列表</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-query.html" data-breadcrumb="订单管理 / 订单查询" onclick="AdminSidebar.onItemClick(this, event);">订单查询</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-merge.html" data-breadcrumb="订单管理 / 合并订单" onclick="AdminSidebar.onItemClick(this, event);">合并订单</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-templates.html" data-breadcrumb="订单管理 / 订单打印" onclick="AdminSidebar.onItemClick(this, event);">订单打印</a></li>
+              <li class="menu-item"><a data-page="admin/pages/goods-booking.html" data-breadcrumb="订单管理 / 缺货登记" onclick="AdminSidebar.onItemClick(this, event);">缺货登记</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-add.html" data-breadcrumb="订单管理 / 添加订单" onclick="AdminSidebar.onItemClick(this, event);">添加订单</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-delivery.html" data-breadcrumb="订单管理 / 发货单列表" onclick="AdminSidebar.onItemClick(this, event);">发货单列表</a></li>
+              <li class="menu-item"><a data-page="admin/pages/order-back.html" data-breadcrumb="订单管理 / 退货单列表" onclick="AdminSidebar.onItemClick(this, event);">退货单列表</a></li>
+            </ul>
+          </li>
+
+          <!-- 广告管理（ico_4）— 参考站 2 项 -->
+          <li class="collapse lis ico_4" data-group="ads">
+            广告管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/banners.html" data-breadcrumb="广告管理 / 广告列表" onclick="AdminSidebar.onItemClick(this, event);">广告列表</a></li>
+              <li class="menu-item"><a data-page="admin/pages/adpositions.html" data-breadcrumb="广告管理 / 广告位置" onclick="AdminSidebar.onItemClick(this, event);">广告位置</a></li>
+            </ul>
+          </li>
+
+          <!-- 报表统计（ico_5）— 参考站 9 项 -->
+          <li class="collapse lis ico_5" data-group="stats">
+            报表统计
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/stats-traffic.html" data-breadcrumb="报表统计 / 流量分析" onclick="AdminSidebar.onItemClick(this, event);">流量分析</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-guest.html" data-breadcrumb="报表统计 / 客户统计" onclick="AdminSidebar.onItemClick(this, event);">客户统计</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-order.html" data-breadcrumb="报表统计 / 订单统计" onclick="AdminSidebar.onItemClick(this, event);">订单统计</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-sale-general.html" data-breadcrumb="报表统计 / 销售概况" onclick="AdminSidebar.onItemClick(this, event);">销售概况</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-user-rank.html" data-breadcrumb="报表统计 / 会员排行" onclick="AdminSidebar.onItemClick(this, event);">会员排行</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-sale-list.html" data-breadcrumb="报表统计 / 销售明细" onclick="AdminSidebar.onItemClick(this, event);">销售明细</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-search.html" data-breadcrumb="报表统计 / 搜索引擎" onclick="AdminSidebar.onItemClick(this, event);">搜索引擎</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-sales.html" data-breadcrumb="报表统计 / 销售排行" onclick="AdminSidebar.onItemClick(this, event);">销售排行</a></li>
+              <li class="menu-item"><a data-page="admin/pages/stats-visit.html" data-breadcrumb="报表统计 / 访问购买率" onclick="AdminSidebar.onItemClick(this, event);">访问购买率</a></li>
+            </ul>
+          </li>
+
+          <!-- 内容管理（ico_6）— 参考站 1 项 -->
+          <li class="collapse lis ico_6" data-group="content">
+            内容管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/shopinfo.html" data-breadcrumb="内容管理 / 网店信息" onclick="AdminSidebar.onItemClick(this, event);">网店信息</a></li>
+            </ul>
+          </li>
+
+          <!-- 会员管理（ico_7）— 参考站 5 项 -->
+          <li class="collapse lis ico_7" data-group="members">
+            会员管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/members.html" data-breadcrumb="会员管理 / 会员列表" onclick="AdminSidebar.onItemClick(this, event);">会员列表</a></li>
+              <li class="menu-item"><a data-page="admin/pages/member-add.html" data-breadcrumb="会员管理 / 添加会员" onclick="AdminSidebar.onItemClick(this, event);">添加会员</a></li>
+              <li class="menu-item"><a data-page="admin/pages/member-levels.html" data-breadcrumb="会员管理 / 会员等级" onclick="AdminSidebar.onItemClick(this, event);">会员等级</a></li>
+              <li class="menu-item"><a data-page="admin/pages/member-message.html" data-breadcrumb="会员管理 / 会员留言" onclick="AdminSidebar.onItemClick(this, event);">会员留言</a></li>
+              <li class="menu-item"><a data-page="admin/pages/member-account.html" data-breadcrumb="会员管理 / 资金管理" onclick="AdminSidebar.onItemClick(this, event);">资金管理</a></li>
+            </ul>
+          </li>
+
+          <!-- 系统设置（ico_8）— 参考站 6 项 -->
+          <li class="collapse lis ico_8" data-group="system">
+            系统设置
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/shop-settings.html" data-breadcrumb="系统设置 / 商店设置" onclick="AdminSidebar.onItemClick(this, event);">商店设置</a></li>
+              <li class="menu-item"><a data-page="admin/pages/reg-fields.html" data-breadcrumb="系统设置 / 会员注册项设置" onclick="AdminSidebar.onItemClick(this, event);">会员注册项设置</a></li>
+              <li class="menu-item"><a data-page="admin/pages/payment.html" data-breadcrumb="系统设置 / 支付方式" onclick="AdminSidebar.onItemClick(this, event);">支付方式</a></li>
+              <li class="menu-item"><a data-page="admin/pages/shipping.html" data-breadcrumb="系统设置 / 配送方式" onclick="AdminSidebar.onItemClick(this, event);">配送方式</a></li>
+              <li class="menu-item"><a data-page="admin/pages/mail-settings.html" data-breadcrumb="系统设置 / 邮件服务器设置" onclick="AdminSidebar.onItemClick(this, event);">邮件服务器设置</a></li>
+              <li class="menu-item"><a data-page="admin/pages/captcha.html" data-breadcrumb="系统设置 / 验证码管理" onclick="AdminSidebar.onItemClick(this, event);">验证码管理</a></li>
+              <li class="menu-item"><a data-page="admin/pages/glossary.html" data-breadcrumb="系统设置 / 翻译术语表" onclick="AdminSidebar.onItemClick(this, event);">翻译术语表</a></li>
+            </ul>
+          </li>
+
+          <!-- 邮件管理（ico_9）— 参考站 1 项 -->
+          <li class="collapse lis ico_9" data-group="email">
+            邮件管理
+            <ul>
+              <li class="menu-item"><a data-page="admin/pages/email-list.html" data-breadcrumb="邮件管理 / 邮件订阅管理" onclick="AdminSidebar.onItemClick(this, event);">邮件订阅管理</a></li>
+              <li class="menu-item"><a data-page="admin/pages/mail-inbox.html" data-breadcrumb="邮件管理 / 收件箱管理" onclick="AdminSidebar.onItemClick(this, event);">收件箱管理</a></li>
+            </ul>
+          </li>
+
+        </ul>
+      </div>
+    </div>
+
+    <!-- 主内容区 iframe -->
+    <div class="admin-content">
+      <div class="iframe-wrap">
+        <iframe name="mainFrame" id="mainFrame" src="admin/pages/dashboard.html"></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JS 模块 -->
+<script src="admin/auth.js"></script>
+<script>
+/* ========== 侧栏菜单逻辑 ========== */
+var AdminSidebar = {
+  // 绑定事件（使用事件委托，避免 HTML onclick 中的 event 传参问题）
+  bind: function() {
+    var menuList = document.getElementById('menu-list');
+    if (!menuList) return;
+
+    menuList.addEventListener('click', function(e) {
+      var target = e.target;
+      // 点击子菜单项 a
+      if (target.tagName === 'A' && target.getAttribute('data-page')) {
+        e.preventDefault();
+        e.stopPropagation();
+        AdminSidebar.onItemClick(target);
+        return;
+      }
+      // 点击分组头 li.lis（排除子项点击）
+      var li = target.closest('li.lis');
+      if (li && li.parentNode && li.parentNode.id === 'menu-ul') {
+        e.stopPropagation();
+        AdminSidebar.toggleGroup(li);
+        // 点击起始页分组头时也加载仪表盘
+        if (li.getAttribute('data-group') === 'dashboard') {
+          document.getElementById('mainFrame').src = 'admin/pages/dashboard.html';
+          AdminNav.syncTopMenu('起始页');
+        }
+      }
+    });
+  },
+
+  toggleGroup: function(li) {
+    var isCollapse = li.classList.contains('collapse');
+    var allGroups = document.querySelectorAll('#menu-ul > li.lis');
+
+    if (isCollapse) {
+      // 先收起所有
+      allGroups.forEach(function(g) {
+        g.classList.remove('explode');
+        g.classList.add('collapse');
+      });
+      // 展开当前
+      li.classList.remove('collapse');
+      li.classList.add('explode');
+    } else {
+      li.classList.remove('explode');
+      li.classList.add('collapse');
+    }
+  },
+
+  onItemClick: function(a) {
+    // 去掉所有 on
+    document.querySelectorAll('#menu-list .menu-item a').forEach(function(x) {
+      x.classList.remove('on');
+    });
+    a.classList.add('on');
+
+    // 加载 iframe
+    var page = a.getAttribute('data-page');
+    if (page) {
+      document.getElementById('mainFrame').src = page;
+    }
+    // 同步顶栏 active
+    AdminNav.syncTopMenu(a.getAttribute('data-breadcrumb'));
+  }
+};
+
+/* ========== 跨 iframe 通知：分类变更后刷新相关页面 ========== */
+function notifyCategoryChanged() {
+  try {
+    var iframe = document.getElementById('mainFrame');
+    if (!iframe) return;
+    var win = iframe.contentWindow;
+    if (!win) return;
+    var src = iframe.src || '';
+    if (src.indexOf('products.html') >= 0 && typeof win.ProductManager !== 'undefined' && win.ProductManager.fillCategories) {
+      win.ProductManager.fillCategories();
+    }
+    if (src.indexOf('product-edit.html') >= 0 && typeof win.loadCategoriesToAll === 'function') {
+      win.loadCategoriesToAll();
+    }
+  } catch (e) { /* 跨域安全忽略 */ }
+}
+
+/* ========== 顶栏导航控制器 ========== */
+var AdminNav = {
+  loadPage: function(url, breadcrumb, topEl) {
+    document.getElementById('mainFrame').src = url;
+    if (topEl) {
+      document.querySelectorAll('#menu-div a').forEach(function(a) {
+        a.classList.remove('active');
+      });
+      topEl.classList.add('active');
+    }
+    // 同步侧栏
+    this.syncSidebarActive(url);
+    this.syncTopMenu(breadcrumb);
+  },
+
+  syncTopMenu: function(breadcrumb) {
+    if (!breadcrumb) return;
+    document.querySelectorAll('#menu-div a[data-top]').forEach(function(a) {
+      a.classList.remove('active');
+      var key = a.getAttribute('data-top');
+      if (key === 'dashboard' && breadcrumb.indexOf('起始页') >= 0) a.classList.add('active');
+      else if (key === 'products' && breadcrumb.indexOf('商品') >= 0) a.classList.add('active');
+      else if (key === 'orders' && breadcrumb.indexOf('订单') >= 0) a.classList.add('active');
+      else if (key === 'members' && breadcrumb.indexOf('会员') >= 0) a.classList.add('active');
+      else if (key === 'articles' && breadcrumb.indexOf('文章') >= 0) a.classList.add('active');
+      else if (key === 'traffic' && breadcrumb.indexOf('流量') >= 0) a.classList.add('active');
+      else if (key === 'shop' && breadcrumb.indexOf('商店') >= 0) a.classList.add('active');
+    });
+  },
+
+  syncSidebarActive: function(url) {
+    document.querySelectorAll('#menu-list .menu-item a').forEach(function(a) {
+      a.classList.toggle('on', a.getAttribute('data-page') === url);
+    });
+  }
+};
+
+/* ========== 初始化 ========== */
+document.addEventListener('DOMContentLoaded', function() {
+  // 检查登录
+  if (!window.AdminAuth || !AdminAuth.checkSession()) {
+    location.replace('admin/login.html');
+    return;
+  }
+
+  // 绑定侧栏事件（事件委托）
+  AdminSidebar.bind();
+
+  // 默认高亮第一个子项
+  var firstLink = document.querySelector('#menu-list .menu-item a');
+  if (firstLink) firstLink.classList.add('on');
+
+  // 激活顶栏默认项
+  var firstTop = document.querySelector('#menu-div a[data-top="dashboard"]');
+  if (firstTop) firstTop.classList.add('active');
+});
+</script>
+</body>
+</html>
