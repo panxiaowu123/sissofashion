@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "name": "Registered users",
+    "min_points": 0,
+    "max_points": 10000,
+    "discount": 100,
+    "special": false,
+    "status": 1,
+    "source": "sissofashion.com"
+  },
+  {
+    "id": 2,
+    "name": "vip",
+    "min_points": 10000,
+    "max_points": 10000000,
+    "discount": 80,
+    "special": true,
+    "status": 1,
+    "source": "sissofashion.com"
+  }
+]
